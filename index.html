@@ -1,0 +1,2795 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reel Luck — Film Production, Post-Production &amp; International Sales</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            rlBlue: '#005BBB',
+            rlRed: '#E63946',
+            rlYellow: '#FFD700',
+            rlBlack: '#111111',
+            rlDeep: '#0A0A0A',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+            display: ['Space Grotesk', 'Inter', 'Noto Sans TC', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Custom minimalist scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #ffffff;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #111111;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #005BBB;
+    }
+
+    /* Smooth card hover zoom */
+    .media-card:hover .media-zoom {
+      transform: scale(1.035);
+    }
+
+    /* Header visual states: Transparent over hero -> Solid white when scrolled */
+    #site-header.over-hero {
+      background-color: transparent;
+      border-color: transparent;
+    }
+    #site-header.over-hero .nav-text {
+      color: #ffffff;
+    }
+    #site-header.over-hero .nav-text:hover {
+      color: #FFD700;
+    }
+    #site-header.over-hero .logo-ink {
+      fill: #ffffff;
+    }
+    #site-header.over-hero .lang-shell {
+      border-color: rgba(255, 255, 255, 0.35);
+      background-color: rgba(0, 0, 0, 0.35);
+    }
+    #site-header.over-hero .lang-btn-inactive {
+      color: rgba(255, 255, 255, 0.78);
+    }
+    #site-header.over-hero .lang-btn-active {
+      background-color: #ffffff;
+      color: #111111;
+    }
+
+    #site-header.scrolled {
+      background-color: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(12px);
+      border-color: #e5e5e5;
+    }
+    #site-header.scrolled .nav-text {
+      color: #111111;
+    }
+    #site-header.scrolled .nav-text:hover {
+      color: #005BBB;
+    }
+    #site-header.scrolled .logo-ink {
+      fill: #111111;
+    }
+    #site-header.scrolled .lang-shell {
+      border-color: #d4d4d4;
+      background-color: #f5f5f5;
+    }
+    #site-header.scrolled .lang-btn-inactive {
+      color: #666666;
+    }
+    #site-header.scrolled .lang-btn-active {
+      background-color: #111111;
+      color: #ffffff;
+    }
+
+    /* Dropdown visibility controlled cleanly via both hover and .is-open click class */
+    .nav-dropdown-menu {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(6px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    }
+    .nav-dropdown:hover .nav-dropdown-menu,
+    .nav-dropdown.is-open .nav-dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    .nav-dropdown:hover .nav-chevron,
+    .nav-dropdown.is-open .nav-chevron {
+      transform: rotate(180deg);
+    }
+
+    /* Subtle hero corner button styling */
+    .hero-pill {
+      background: rgba(10, 10, 10, 0.58);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: all 0.2s ease;
+    }
+    .hero-pill:hover {
+      background: rgba(10, 10, 10, 0.85);
+      border-color: #FFD700;
+    }
+
+    /* 3px Showreel brand-palette progress hairline */
+    #heroProgressFill {
+      background: linear-gradient(90deg, #005BBB 0%, #E63946 52%, #FFD700 100%);
+      width: 0%;
+      transition: width 0.12s linear;
+    }
+
+    /* Toast notification animation */
+    #toast {
+      transform: translateY(24px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s ease;
+    }
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="bg-white text-rlBlack font-sans antialiased selection:bg-rlYellow selection:text-rlBlack">
+
+  <!-- Hidden file input for local video preview fallback -->
+  <input id="localVideoInput" type="file" accept="video/*" class="hidden" aria-hidden="true" />
+
+  <!-- =====================================================================
+       NAVIGATION HEADER (Transparent over Showreel -> Solid White on Scroll)
+       To swap inline SVG for external file, replace <svg> below with:
+       <img src="Wordmark_RL_4K.svg" alt="Reel Luck" class="h-11 w-auto" />
+       ===================================================================== -->
+  <header id="site-header" class="over-hero fixed top-0 left-0 right-0 z-40 border-b transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 h-20 flex items-center justify-between gap-4">
+      <!-- Brand Wordmark SVG: Stacked ReeL / uck. -->
+      <a href="#top" class="flex items-center shrink-0 focus:outline-none group" aria-label="Reel Luck Home">
+        <svg class="h-11 sm:h-12 w-auto transition-transform duration-300 group-hover:scale-[1.02]" viewBox="0 0 280 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Row 1: R e e L -->
+          <path class="logo-ink transition-colors duration-300" d="M18 12H48C61.8 12 70 19.6 70 31.4C70 40.6 64.5 47.2 55.3 49.4L72 75H56.6L41.6 51.2H32V75H18V12ZM32 23.4V40.2H46.4C53 40.2 56.4 36.8 56.4 31.8C56.4 26.8 53 23.4 46.4 23.4H32Z" fill="#FFFFFF"/>
+          <!-- e (Klein Blue #005BBB) -->
+          <path d="M104.5 76.2C88.6 76.2 78 65.4 78 50.5C78 35.6 88.4 24.8 103.8 24.8C119.4 24.8 128.6 35.4 128.6 49.4V54.2H91.2C92.4 61.2 97.6 65.4 105.2 65.4C111.2 65.4 115.8 63.2 119.4 59.8L126.6 67.6C121.2 73.2 113.8 76.2 104.5 76.2ZM91.4 45.4H115.6C114.8 39.2 110.4 35.2 103.8 35.2C97.2 35.2 92.6 39.2 91.4 45.4Z" fill="#005BBB"/>
+          <!-- e (ink, positioned atop k stem) -->
+          <path class="logo-ink transition-colors duration-300" d="M164.5 76.2C148.6 76.2 138 65.4 138 50.5C138 35.6 148.4 24.8 163.8 24.8C179.4 24.8 188.6 35.4 188.6 49.4V54.2H151.2C152.4 61.2 157.6 65.4 165.2 65.4C171.2 65.4 175.8 63.2 179.4 59.8L186.6 67.6C181.2 73.2 173.8 76.2 164.5 76.2ZM151.4 45.4H175.6C174.8 39.2 170.4 35.2 163.8 35.2C157.2 35.2 152.6 39.2 151.4 45.4Z" fill="#FFFFFF"/>
+          <!-- L -->
+          <path class="logo-ink transition-colors duration-300" d="M201 12H214.8V63H245V75H201V12Z" fill="#FFFFFF"/>
+
+          <!-- Row 2: l u c k . -->
+          <rect class="logo-ink transition-colors duration-300" x="18" y="75" width="14" height="69" fill="#FFFFFF"/>
+          <!-- u (Red #E63946) -->
+          <path d="M61.4 145.2C49.2 145.2 42 137.4 42 124.2V94.8H55.4V121.8C55.4 129.4 59.4 133.6 66 133.6C72.8 133.6 77.2 129.2 77.2 121.4V94.8H90.6V144H77.6V137.2C74.2 142.2 68.6 145.2 61.4 145.2Z" fill="#E63946"/>
+          <!-- c -->
+          <path class="logo-ink transition-colors duration-300" d="M127.6 145.2C112.2 145.2 101.4 134.4 101.4 119.4C101.4 104.4 112.2 93.6 127.6 93.6C137.6 93.6 145.4 98 149.6 105.4L138.8 112.2C136.2 107.8 132.4 105.4 127.4 105.4C119.6 105.4 114.8 111 114.8 119.4C114.8 127.8 119.6 133.4 127.4 133.4C132.6 133.4 136.6 131 139.2 126.4L150 133.2C145.6 140.8 137.8 145.2 127.6 145.2Z" fill="#FFFFFF"/>
+          <!-- k -->
+          <path class="logo-ink transition-colors duration-300" d="M160 76H173.4V114.6L193.4 94.8H209.8L188.2 115.6L211.2 144H194.6L178.8 124.2L173.4 129.4V144H160V76Z" fill="#FFFFFF"/>
+          <!-- . (Yellow #FFD700) -->
+          <circle cx="233" cy="135.5" r="9.5" fill="#FFD700"/>
+        </svg>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center space-x-7 lg:space-x-9" aria-label="Primary Navigation">
+        <!-- Films Dropdown -->
+        <div class="relative nav-dropdown" id="dd-films">
+          <button type="button" onclick="toggleDesktopDropdown('dd-films')" class="nav-text text-sm font-medium tracking-wide uppercase transition-colors py-2 inline-flex items-center gap-1.5 focus:outline-none">
+            <span data-i18n="nav.films">Films</span>
+            <svg class="nav-chevron w-3.5 h-3.5 opacity-75 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu absolute left-0 top-full pt-2 w-60 z-50">
+            <div class="bg-white border border-neutral-200 shadow-2xl rounded-xl p-2 space-y-0.5">
+              <button onclick="quickFilterFilms('ALL','ALL','ALL')" class="w-full text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-rlBlack hover:bg-neutral-100 rounded-lg flex items-center justify-between transition-colors">
+                <span data-i18n="films.all">All Films</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rlBlack"></span>
+              </button>
+              <button onclick="quickFilterFilms('In Production','ALL','ALL')" class="w-full text-left px-3 py-2.5 text-xs font-medium uppercase tracking-wider text-rlBlack hover:bg-neutral-100 rounded-lg flex items-center justify-between transition-colors">
+                <span data-i18n="stage.inProd">In Production</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rlRed"></span>
+              </button>
+              <button onclick="quickFilterFilms('Completed','ALL','ALL')" class="w-full text-left px-3 py-2.5 text-xs font-medium uppercase tracking-wider text-rlBlack hover:bg-neutral-100 rounded-lg flex items-center justify-between transition-colors">
+                <span data-i18n="stage.completed">Completed</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rlBlue"></span>
+              </button>
+              <div class="border-t border-neutral-100 my-1"></div>
+              <button onclick="quickFilterFilms('ALL','Feature','ALL')" class="w-full text-left px-3 py-2 text-xs font-medium uppercase tracking-wider text-neutral-600 hover:bg-neutral-100 hover:text-rlBlack rounded-lg transition-colors" data-i18n="format.feature">Feature</button>
+              <button onclick="quickFilterFilms('ALL','Short','ALL')" class="w-full text-left px-3 py-2 text-xs font-medium uppercase tracking-wider text-neutral-600 hover:bg-neutral-100 hover:text-rlBlack rounded-lg transition-colors" data-i18n="format.short">Short</button>
+              <button onclick="quickFilterFilms('ALL','Documentary','ALL')" class="w-full text-left px-3 py-2 text-xs font-medium uppercase tracking-wider text-neutral-600 hover:bg-neutral-100 hover:text-rlBlack rounded-lg transition-colors" data-i18n="format.documentary">Documentary</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Commercials Dropdown -->
+        <div class="relative nav-dropdown" id="dd-comm">
+          <button type="button" onclick="toggleDesktopDropdown('dd-comm')" class="nav-text text-sm font-medium tracking-wide uppercase transition-colors py-2 inline-flex items-center gap-1.5 focus:outline-none">
+            <span data-i18n="nav.commercials">Commercials</span>
+            <svg class="nav-chevron w-3.5 h-3.5 opacity-75 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu absolute left-0 top-full pt-2 w-64 z-50">
+            <div class="bg-white border border-neutral-200 shadow-2xl rounded-xl p-2 space-y-0.5">
+              <button onclick="quickFilterCommercials('ALL')" class="w-full text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-rlBlack hover:bg-neutral-100 rounded-lg flex items-center justify-between transition-colors">
+                <span data-i18n="comm.all">All Commercials</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rlBlack"></span>
+              </button>
+              <button onclick="quickFilterCommercials('brand')" class="w-full text-left px-3 py-2.5 text-xs font-medium uppercase tracking-wider text-rlBlack hover:bg-neutral-100 rounded-lg flex items-center justify-between transition-colors">
+                <span data-i18n="comm.brand">Commercials &amp; Brand Films</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rlRed"></span>
+              </button>
+              <button onclick="quickFilterCommercials('corporate')" class="w-full text-left px-3 py-2.5 text-xs font-medium uppercase tracking-wider text-rlBlack hover:bg-neutral-100 rounded-lg flex items-center justify-between transition-colors">
+                <span data-i18n="comm.corporate">Corporate &amp; Institutional</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rlBlue"></span>
+              </button>
+              <button onclick="quickFilterCommercials('services')" class="w-full text-left px-3 py-2.5 text-xs font-medium uppercase tracking-wider text-rlBlack hover:bg-neutral-100 rounded-lg flex items-center justify-between transition-colors">
+                <span data-i18n="comm.services">Other</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rlYellow"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <a href="#about" class="nav-text text-sm font-medium tracking-wide uppercase transition-colors py-2" data-i18n="nav.about">About</a>
+        <a href="#contact" class="px-5 py-2.5 text-xs font-semibold tracking-widest uppercase bg-rlBlue text-white hover:bg-rlRed transition-colors rounded-md" data-i18n="nav.contact">Contact</a>
+
+        <!-- Bilingual Switch EN / 繁中 -->
+        <div class="lang-shell flex items-center rounded-full border p-0.5 text-[11px] font-semibold tracking-wider transition-colors" role="group" aria-label="Language Switcher">
+          <button type="button" onclick="setLanguage('en')" class="lang-btn-en px-2.5 py-1 rounded-full transition-colors">EN</button>
+          <button type="button" onclick="setLanguage('zh')" class="lang-btn-zh px-2.5 py-1 rounded-full transition-colors">繁中</button>
+        </div>
+      </nav>
+
+      <!-- Mobile Menu Trigger -->
+      <div class="flex md:hidden items-center gap-2">
+        <div class="lang-shell flex items-center rounded-full border p-0.5 text-[10px] font-semibold tracking-wider">
+          <button type="button" onclick="setLanguage('en')" class="lang-btn-en px-2 py-1 rounded-full transition-colors">EN</button>
+          <button type="button" onclick="setLanguage('zh')" class="lang-btn-zh px-2 py-1 rounded-full transition-colors">繁中</button>
+        </div>
+        <button id="mobile-menu-btn" type="button" class="p-2 rounded-md nav-text focus:outline-none" aria-label="Toggle Menu">
+          <svg id="menu-icon-open" class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7h16M4 12h16M4 17h16"/>
+          </svg>
+          <svg id="menu-icon-close" class="w-6 h-6 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Accordion Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white border-b border-neutral-200 px-6 py-5 space-y-4 shadow-xl">
+      <!-- Films Accordion -->
+      <div>
+        <button type="button" onclick="toggleMobileSubmenu('mobile-films-sub')" class="w-full flex items-center justify-between text-base font-semibold uppercase tracking-wider text-rlBlack py-1">
+          <span data-i18n="nav.films">Films</span>
+          <svg class="w-4 h-4 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="mobile-films-sub" class="hidden pl-4 pt-2 space-y-2 border-l-2 border-rlBlue mt-1.5">
+          <button onclick="quickFilterFilms('ALL','ALL','ALL'); closeMobileMenu();" class="block w-full text-left text-xs font-semibold uppercase tracking-wider text-rlBlack py-1.5" data-i18n="films.all">All Films</button>
+          <button onclick="quickFilterFilms('In Production','ALL','ALL'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-700 py-1.5" data-i18n="stage.inProd">In Production</button>
+          <button onclick="quickFilterFilms('Completed','ALL','ALL'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-700 py-1.5" data-i18n="stage.completed">Completed</button>
+          <button onclick="quickFilterFilms('ALL','Feature','ALL'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-600 py-1" data-i18n="format.feature">Feature</button>
+          <button onclick="quickFilterFilms('ALL','Short','ALL'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-600 py-1" data-i18n="format.short">Short</button>
+          <button onclick="quickFilterFilms('ALL','Documentary','ALL'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-600 py-1" data-i18n="format.documentary">Documentary</button>
+        </div>
+      </div>
+
+      <!-- Commercials Accordion -->
+      <div>
+        <button type="button" onclick="toggleMobileSubmenu('mobile-comm-sub')" class="w-full flex items-center justify-between text-base font-semibold uppercase tracking-wider text-rlBlack py-1">
+          <span data-i18n="nav.commercials">Commercials</span>
+          <svg class="w-4 h-4 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="mobile-comm-sub" class="hidden pl-4 pt-2 space-y-2 border-l-2 border-rlRed mt-1.5">
+          <button onclick="quickFilterCommercials('ALL'); closeMobileMenu();" class="block w-full text-left text-xs font-semibold uppercase tracking-wider text-rlBlack py-1.5" data-i18n="comm.all">All Commercials</button>
+          <button onclick="quickFilterCommercials('brand'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-700 py-1.5" data-i18n="comm.brand">Commercials &amp; Brand Films</button>
+          <button onclick="quickFilterCommercials('corporate'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-700 py-1.5" data-i18n="comm.corporate">Corporate &amp; Institutional</button>
+          <button onclick="quickFilterCommercials('services'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-700 py-1.5" data-i18n="comm.services">Other</button>
+        </div>
+      </div>
+
+      <a href="#about" onclick="closeMobileMenu()" class="block text-base font-semibold uppercase tracking-wider text-rlBlack py-1 hover:text-rlBlue" data-i18n="nav.about">About</a>
+      <a href="#contact" onclick="closeMobileMenu()" class="block text-base font-semibold uppercase tracking-wider text-rlBlue py-1" data-i18n="nav.contact">Contact</a>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       HERO SECTION — Immediate Full-Bleed 100vh Showreel Video (Zero Copy)
+       ===================================================================== -->
+  <section id="top" class="relative w-full h-screen min-h-[540px] bg-black overflow-hidden select-none">
+    <!-- Full-Bleed Autoplaying Showreel Video -->
+    <video
+      id="heroVideo"
+      src="./video_1.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      class="w-full h-full object-cover absolute inset-0 z-10"
+    ></video>
+
+    <!-- Ultra-Clean Fallback Cinema Canvas (Displayed only if ./video_1.mp4 fails to load) -->
+    <div id="heroFallback" class="hidden absolute inset-0 z-0 bg-black flex flex-col items-center justify-center p-6">
+      <svg class="w-44 sm:w-56 md:w-64 h-auto opacity-95" viewBox="0 0 280 156" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Reel Luck">
+        <path d="M18 12H48C61.8 12 70 19.6 70 31.4C70 40.6 64.5 47.2 55.3 49.4L72 75H56.6L41.6 51.2H32V75H18V12ZM32 23.4V40.2H46.4C53 40.2 56.4 36.8 56.4 31.8C56.4 26.8 53 23.4 46.4 23.4H32Z" fill="#FFFFFF"/>
+        <path d="M104.5 76.2C88.6 76.2 78 65.4 78 50.5C78 35.6 88.4 24.8 103.8 24.8C119.4 24.8 128.6 35.4 128.6 49.4V54.2H91.2C92.4 61.2 97.6 65.4 105.2 65.4C111.2 65.4 115.8 63.2 119.4 59.8L126.6 67.6C121.2 73.2 113.8 76.2 104.5 76.2ZM91.4 45.4H115.6C114.8 39.2 110.4 35.2 103.8 35.2C97.2 35.2 92.6 39.2 91.4 45.4Z" fill="#005BBB"/>
+        <path d="M164.5 76.2C148.6 76.2 138 65.4 138 50.5C138 35.6 148.4 24.8 163.8 24.8C179.4 24.8 188.6 35.4 188.6 49.4V54.2H151.2C152.4 61.2 157.6 65.4 165.2 65.4C171.2 65.4 175.8 63.2 179.4 59.8L186.6 67.6C181.2 73.2 173.8 76.2 164.5 76.2ZM151.4 45.4H175.6C174.8 39.2 170.4 35.2 163.8 35.2C157.2 35.2 152.6 39.2 151.4 45.4Z" fill="#FFFFFF"/>
+        <path d="M201 12H214.8V63H245V75H201V12Z" fill="#FFFFFF"/>
+        <rect x="18" y="75" width="14" height="69" fill="#FFFFFF"/>
+        <path d="M61.4 145.2C49.2 145.2 42 137.4 42 124.2V94.8H55.4V121.8C55.4 129.4 59.4 133.6 66 133.6C72.8 133.6 77.2 129.2 77.2 121.4V94.8H90.6V144H77.6V137.2C74.2 142.2 68.6 145.2 61.4 145.2Z" fill="#E63946"/>
+        <path d="M127.6 145.2C112.2 145.2 101.4 134.4 101.4 119.4C101.4 104.4 112.2 93.6 127.6 93.6C137.6 93.6 145.4 98 149.6 105.4L138.8 112.2C136.2 107.8 132.4 105.4 127.4 105.4C119.6 105.4 114.8 111 114.8 119.4C114.8 127.8 119.6 133.4 127.4 133.4C132.6 133.4 136.6 131 139.2 126.4L150 133.2C145.6 140.8 137.8 145.2 127.6 145.2Z" fill="#FFFFFF"/>
+        <path d="M160 76H173.4V114.6L193.4 94.8H209.8L188.2 115.6L211.2 144H194.6L178.8 124.2L173.4 129.4V144H160V76Z" fill="#FFFFFF"/>
+        <circle cx="233" cy="135.5" r="9.5" fill="#FFD700"/>
+      </svg>
+    </div>
+
+    <!-- Subtle top & bottom edge gradients only (keeps center 100% unobstructed) -->
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-28 z-20 bg-gradient-to-b from-black/55 to-transparent"></div>
+    <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-20 bg-gradient-to-t from-black/60 to-transparent"></div>
+
+    <!-- Minimal Corner Controls -->
+    <div class="absolute inset-x-0 bottom-0 z-30 max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pb-5 sm:pb-7 flex items-center justify-between gap-3">
+      <!-- Bottom-Left: Full Showreel Lightbox + conditional Load Local Video fallback -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button type="button" onclick="openShowreelModal()" class="hero-pill px-4 py-2 text-white text-[11px] font-semibold uppercase tracking-widest rounded-md inline-flex items-center gap-2 cursor-pointer">
+          <svg class="w-3 h-3 fill-rlYellow" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span data-i18n="hero.watchFull">Watch Full Showreel</span>
+          <span class="text-white/50 font-normal">00:58</span>
+        </button>
+
+        <button id="loadLocalVideoBtn" type="button" onclick="triggerLocalVideoPicker()" class="hidden hero-pill px-3.5 py-2 text-rlYellow text-[11px] font-medium uppercase tracking-wider rounded-md inline-flex items-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5-5m0 0l5 5m-5-5v12"/></svg>
+          <span data-i18n="hero.loadLocal">Load Local Video</span>
+        </button>
+      </div>
+
+      <!-- Bottom-Right: Mute Toggle, Pause/Play Toggle, Scroll -->
+      <div class="flex items-center gap-2">
+        <button id="heroMuteBtn" type="button" onclick="toggleHeroAudio()" class="hero-pill px-3 py-2 text-white text-[11px] font-medium uppercase tracking-wider rounded-md cursor-pointer" data-i18n="hero.soundOff">
+          Sound Off
+        </button>
+        <button id="heroPlayBtn" type="button" onclick="toggleHeroPlay()" class="hero-pill px-3 py-2 text-white text-[11px] font-medium uppercase tracking-wider rounded-md cursor-pointer" data-i18n="hero.pause">
+          Pause
+        </button>
+        <a href="#films" class="hidden sm:inline-flex items-center gap-1.5 pl-2 py-2 text-white/85 hover:text-rlYellow text-[11px] font-medium uppercase tracking-widest transition-colors">
+          <span data-i18n="hero.scroll">Scroll</span>
+          <svg class="w-3.5 h-3.5 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <!-- 3px Sleek Showreel Progress Hairline Bar -->
+    <div class="absolute inset-x-0 bottom-0 h-[3px] z-30 bg-white/15">
+      <div id="heroProgressFill" class="h-full"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       FILMS SECTION
+       ===================================================================== -->
+  <section id="films" class="py-20 sm:py-28 bg-white">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+      <!-- Clean Section Header -->
+      <div class="flex items-center gap-3 mb-10">
+        <span class="w-3 h-3 bg-rlBlue inline-block rounded-[2px]"></span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-rlBlack" data-i18n="nav.films">Films</h2>
+      </div>
+
+      <!-- Multi-Dimensional Filter Console -->
+      <div class="bg-neutral-50 border border-neutral-200 rounded-xl p-4 sm:p-6 mb-12 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Stage / Status -->
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-widest text-neutral-500 mb-2" data-i18n="filter.stage">Stage</label>
+            <div id="filter-status" class="flex flex-wrap gap-1.5">
+              <button data-val="ALL" class="filter-btn-status active px-3 py-1.5 text-xs font-medium rounded-md bg-rlBlack text-white transition-colors" data-i18n="filter.all">All</button>
+              <button data-val="In Production" class="filter-btn-status px-3 py-1.5 text-xs font-medium rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlRed transition-colors" data-i18n="stage.inProd">In Production</button>
+              <button data-val="Completed" class="filter-btn-status px-3 py-1.5 text-xs font-medium rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlBlue transition-colors" data-i18n="stage.completed">Completed</button>
+            </div>
+          </div>
+
+          <!-- Format -->
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-widest text-neutral-500 mb-2" data-i18n="filter.format">Format</label>
+            <div id="filter-format" class="flex flex-wrap gap-1.5">
+              <button data-val="ALL" class="filter-btn-format active px-3 py-1.5 text-xs font-medium rounded-md bg-rlBlack text-white transition-colors" data-i18n="filter.all">All</button>
+              <button data-val="Feature" class="filter-btn-format px-3 py-1.5 text-xs font-medium rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlBlack transition-colors" data-i18n="format.feature">Feature</button>
+              <button data-val="Short" class="filter-btn-format px-3 py-1.5 text-xs font-medium rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlBlack transition-colors" data-i18n="format.short">Short</button>
+              <button data-val="Documentary" class="filter-btn-format px-3 py-1.5 text-xs font-medium rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlBlack transition-colors" data-i18n="format.documentary">Documentary</button>
+            </div>
+          </div>
+
+          <!-- Studio Role -->
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-widest text-neutral-500 mb-2" data-i18n="filter.role">Role</label>
+            <div id="filter-role" class="flex flex-wrap gap-1.5">
+              <button data-val="ALL" class="filter-btn-role active px-3 py-1.5 text-xs font-medium rounded-md bg-rlBlack text-white transition-colors" data-i18n="filter.all">All</button>
+              <button data-val="Production" class="filter-btn-role px-3 py-1.5 text-xs font-medium rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlBlack transition-colors" data-i18n="role.production">Production</button>
+              <button data-val="Post-Production" class="filter-btn-role px-3 py-1.5 text-xs font-medium rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlBlack transition-colors" data-i18n="role.post">Post-Production</button>
+              <button data-val="International Sales" class="filter-btn-role px-3 py-1.5 text-xs font-medium rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlBlue transition-colors" data-i18n="role.sales">International Sales</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-neutral-200/80 flex items-center justify-between text-xs text-neutral-500">
+          <span id="films-count-label"></span>
+          <button type="button" onclick="resetFilmFilters()" class="text-rlBlue font-medium hover:underline" data-i18n="filter.reset">Reset Filters</button>
+        </div>
+      </div>
+
+      <!-- Films Poster Grid -->
+      <div id="films-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12"></div>
+
+      <!-- Empty State -->
+      <div id="films-empty" class="hidden py-16 text-center border border-dashed border-neutral-300 rounded-xl">
+        <p class="text-neutral-600 font-medium mb-3" data-i18n="films.empty">No films match the selected filters.</p>
+        <button type="button" onclick="resetFilmFilters()" class="px-4 py-2 bg-rlBlack text-white text-xs uppercase tracking-wider rounded-md" data-i18n="films.showAll">Show All Films</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       COMMERCIALS SECTION
+       ===================================================================== -->
+  <section id="commercials" class="py-20 sm:py-28 border-t border-neutral-200 bg-neutral-50/70">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+      <!-- Clean Section Header -->
+      <div class="flex items-center gap-3 mb-10">
+        <span class="w-3 h-3 bg-rlRed inline-block rounded-[2px]"></span>
+        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-rlBlack" data-i18n="nav.commercials">Commercials</h2>
+      </div>
+
+      <!-- Category Tabs -->
+      <div id="comm-tabs" class="flex flex-wrap gap-2 mb-12">
+        <button data-cat="ALL" class="comm-tab active px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-md bg-rlBlack text-white transition-colors" data-i18n="comm.all">All Commercials</button>
+        <button data-cat="brand" class="comm-tab px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlRed transition-colors" data-i18n="comm.brand">Commercials &amp; Brand Films</button>
+        <button data-cat="corporate" class="comm-tab px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlBlue transition-colors" data-i18n="comm.corporate">Corporate &amp; Institutional</button>
+        <button data-cat="services" class="comm-tab px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlYellow transition-colors" data-i18n="comm.services">Other</button>
+      </div>
+
+      <!-- 16:9 Commercials Grid -->
+      <div id="commercials-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ABOUT SECTION (Editorial Layout w/ Banner, Team Profiles & Photo Strip)
+       ===================================================================== -->
+  <section id="about" class="py-24 sm:py-32 bg-rlDeep text-white">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+      <!-- 1. Top Section Heading -->
+      <div class="mb-10 sm:mb-12">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 bg-rlYellow inline-block rounded-[2px]"></span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight" data-i18n="nav.about">About</h2>
+        </div>
+        <p class="mt-3 text-xs font-semibold uppercase tracking-widest text-neutral-400" data-i18n="about.entity">Reel Luck Limited · Hong Kong</p>
+      </div>
+
+      <!-- 2. Full-Width Studio / Banner Photo -->
+      <div id="about-banner" class="aspect-[16/9] sm:aspect-[21/9] w-full rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-900 relative group mb-14 sm:mb-16"></div>
+
+      <!-- 3. Editorial Company Story (2-Column Split) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 pb-16">
+        <div class="lg:col-span-5">
+          <h3 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight tracking-tight text-white" data-i18n="about.tagline">
+            Independent cinema &amp; contemporary moving image, crafted in Hong Kong.
+          </h3>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5 text-neutral-300 text-base sm:text-lg leading-relaxed">
+          <p data-i18n="about.p1">
+            Based in Kwun Tong, Hong Kong, Reel Luck Limited operates at the intersection of independent cinema and contemporary commercial filmmaking. We collaborate with emerging and established directors to develop, produce, finish, and distribute distinctive stories across borders.
+          </p>
+          <p data-i18n="about.p2">
+            From international co-productions and theatrical post-production finishing to global festival &amp; sales strategies and turnkey brand campaigns, we bring cinematic craft and agile execution to every frame.
+          </p>
+        </div>
+      </div>
+
+      <!-- 4. Three Core Pillars (Sleek 3-Column Hairline Strip) -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pt-12 pb-20 border-t border-neutral-800">
+        <div>
+          <div class="w-10 h-1 bg-rlBlue rounded-full mb-5"></div>
+          <h3 class="font-display text-lg font-bold text-white mb-2.5" data-i18n="about.pillar1Title">Production &amp; Co-Production</h3>
+          <p class="text-sm text-neutral-400 leading-relaxed" data-i18n="about.pillar1Desc">
+            Script development, financing structure, physical production in Hong Kong, Asia, Australia &amp; Europe, and full line-production support for international filmmakers and agencies.
+          </p>
+        </div>
+
+        <div>
+          <div class="w-10 h-1 bg-rlRed rounded-full mb-5"></div>
+          <h3 class="font-display text-lg font-bold text-white mb-2.5" data-i18n="about.pillar2Title">Post-Production &amp; Finishing</h3>
+          <p class="text-sm text-neutral-400 leading-relaxed" data-i18n="about.pillar2Desc">
+            Creative editorial, theatrical color grading, sound design, and DCP / international broadcast deliverables engineered to festival and distributor standards.
+          </p>
+        </div>
+
+        <div>
+          <div class="w-10 h-1 bg-rlYellow rounded-full mb-5"></div>
+          <h3 class="font-display text-lg font-bold text-white mb-2.5" data-i18n="about.pillar3Title">International Sales</h3>
+          <p class="text-sm text-neutral-400 leading-relaxed" data-i18n="about.pillar3Desc">
+            Bespoke festival positioning, market representation, and worldwide theatrical, streaming, and educational licensing for curated independent films.
+          </p>
+        </div>
+      </div>
+
+      <!-- 5. People / Founders Editorial Profiles -->
+      <div class="pt-16 border-t border-neutral-800">
+        <div class="flex items-center gap-3 mb-10">
+          <span class="w-2.5 h-2.5 bg-rlBlue inline-block rounded-[2px]"></span>
+          <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white" data-i18n="about.teamTitle">Our Team</h3>
+        </div>
+        <div id="about-team-grid"></div>
+      </div>
+
+      <!-- 6. Behind the Scenes Photo Strip -->
+      <div id="about-gallery-section" class="pt-20 mt-16 border-t border-neutral-800">
+        <div class="flex items-center gap-3 mb-10">
+          <span class="w-2.5 h-2.5 bg-rlRed inline-block rounded-[2px]"></span>
+          <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white" data-i18n="about.galleryTitle">Behind the Scenes</h3>
+        </div>
+        <div id="about-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       CONTACT SECTION
+       ===================================================================== -->
+  <section id="contact" class="py-20 sm:py-28 bg-white border-t border-neutral-200">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+        <div class="lg:col-span-5 space-y-8">
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <span class="w-3 h-3 bg-rlBlue inline-block rounded-[2px]"></span>
+              <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-rlBlack" data-i18n="nav.contact">Contact</h2>
+            </div>
+            <p class="text-sm sm:text-base text-neutral-600 leading-relaxed" data-i18n="contact.lead">
+              For international film sales, festival screener requests, co-production proposals, or commercial production inquiries, contact us directly or send a message.
+            </p>
+          </div>
+
+          <div class="p-6 rounded-xl bg-neutral-50 border border-neutral-200 space-y-3">
+            <span class="block text-xs font-semibold uppercase tracking-widest text-neutral-400" data-i18n="contact.desk">General &amp; Sales Desk</span>
+            <div class="flex items-center justify-between gap-3 flex-wrap">
+              <a href="mailto:info@reelluck.hk" class="font-display text-xl sm:text-2xl font-bold text-rlBlack hover:text-rlBlue transition-colors">
+                info@reelluck.hk
+              </a>
+              <button type="button" onclick="copyEmail()" id="copy-email-btn" class="px-3.5 py-1.5 text-xs font-semibold bg-white border border-neutral-300 rounded-md hover:border-rlBlack transition-colors" data-i18n="contact.copy">
+                Copy Email
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-1.5 text-sm text-neutral-600">
+            <p class="font-semibold text-rlBlack uppercase tracking-wider text-xs" data-i18n="contact.studioLabel">Studio Base</p>
+            <p data-i18n="contact.studioLocation">Kwun Tong, Hong Kong</p>
+            <p class="text-neutral-400 text-xs pt-1" data-i18n="contact.studioNote">Available for shoots &amp; co-productions across East &amp; Southeast Asia.</p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <form id="contact-form" onsubmit="handleContactSubmit(event)" class="p-6 sm:p-8 rounded-xl border border-neutral-200 bg-white shadow-sm space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="sender-name" class="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-2" data-i18n="form.name">Name *</label>
+                <input id="sender-name" type="text" required class="w-full px-4 py-3 text-sm rounded-md border border-neutral-300 focus:outline-none focus:border-rlBlue transition-colors" />
+              </div>
+              <div>
+                <label for="sender-email" class="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-2" data-i18n="form.email">Email *</label>
+                <input id="sender-email" type="email" required class="w-full px-4 py-3 text-sm rounded-md border border-neutral-300 focus:outline-none focus:border-rlBlue transition-colors" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="inquiry-topic" class="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-2" data-i18n="form.type">Inquiry Type</label>
+                <select id="inquiry-topic" class="w-full px-4 py-3 text-sm rounded-md border border-neutral-300 bg-white focus:outline-none focus:border-rlBlue transition-colors">
+                  <option value="Film Production" data-i18n="form.optProd">Film Production</option>
+                  <option value="Post-Production" data-i18n="form.optPost">Post-Production</option>
+                  <option value="International Sales" data-i18n="form.optSales">International Sales</option>
+                  <option value="Commercials & Production Services" data-i18n="form.optComm">Commercials &amp; Production Services</option>
+                  <option value="General" data-i18n="form.optGeneral">General</option>
+                </select>
+              </div>
+              <div>
+                <label for="inquiry-subject" class="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-2" data-i18n="form.project">Project Title</label>
+                <input id="inquiry-subject" type="text" class="w-full px-4 py-3 text-sm rounded-md border border-neutral-300 focus:outline-none focus:border-rlBlue transition-colors" />
+              </div>
+            </div>
+
+            <div>
+              <label for="inquiry-message" class="block text-xs font-semibold uppercase tracking-wider text-neutral-700 mb-2" data-i18n="form.message">Message *</label>
+              <textarea id="inquiry-message" rows="4" required class="w-full px-4 py-3 text-sm rounded-md border border-neutral-300 focus:outline-none focus:border-rlBlue transition-colors"></textarea>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+              <button type="submit" class="px-7 py-3.5 bg-rlBlack text-white text-xs font-semibold uppercase tracking-widest rounded-md hover:bg-rlBlue transition-colors" data-i18n="form.submit">
+                Send Inquiry
+              </button>
+              <span class="text-xs text-neutral-400" data-i18n="form.routing">Opens draft addressed to info@reelluck.hk</span>
+            </div>
+
+            <div id="form-success" class="hidden p-4 rounded-lg bg-blue-50 border border-rlBlue/30 text-sm text-rlBlue font-medium" data-i18n="form.success">
+              Your email draft has been prepared for info@reelluck.hk.
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       FOOTER
+       ===================================================================== -->
+  <footer class="bg-rlDeep text-white border-t border-neutral-800 py-12 px-5 sm:px-8 lg:px-12">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+      <div class="flex items-center gap-4">
+        <svg class="h-9 w-auto" viewBox="0 0 280 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 12H48C61.8 12 70 19.6 70 31.4C70 40.6 64.5 47.2 55.3 49.4L72 75H56.6L41.6 51.2H32V75H18V12ZM32 23.4V40.2H46.4C53 40.2 56.4 36.8 56.4 31.8C56.4 26.8 53 23.4 46.4 23.4H32Z" fill="#FFFFFF"/>
+          <path d="M104.5 76.2C88.6 76.2 78 65.4 78 50.5C78 35.6 88.4 24.8 103.8 24.8C119.4 24.8 128.6 35.4 128.6 49.4V54.2H91.2C92.4 61.2 97.6 65.4 105.2 65.4C111.2 65.4 115.8 63.2 119.4 59.8L126.6 67.6C121.2 73.2 113.8 76.2 104.5 76.2ZM91.4 45.4H115.6C114.8 39.2 110.4 35.2 103.8 35.2C97.2 35.2 92.6 39.2 91.4 45.4Z" fill="#005BBB"/>
+          <path d="M164.5 76.2C148.6 76.2 138 65.4 138 50.5C138 35.6 148.4 24.8 163.8 24.8C179.4 24.8 188.6 35.4 188.6 49.4V54.2H151.2C152.4 61.2 157.6 65.4 165.2 65.4C171.2 65.4 175.8 63.2 179.4 59.8L186.6 67.6C181.2 73.2 173.8 76.2 164.5 76.2ZM151.4 45.4H175.6C174.8 39.2 170.4 35.2 163.8 35.2C157.2 35.2 152.6 39.2 151.4 45.4Z" fill="#FFFFFF"/>
+          <path d="M201 12H214.8V63H245V75H201V12Z" fill="#FFFFFF"/>
+          <rect x="18" y="75" width="14" height="69" fill="#FFFFFF"/>
+          <path d="M61.4 145.2C49.2 145.2 42 137.4 42 124.2V94.8H55.4V121.8C55.4 129.4 59.4 133.6 66 133.6C72.8 133.6 77.2 129.2 77.2 121.4V94.8H90.6V144H77.6V137.2C74.2 142.2 68.6 145.2 61.4 145.2Z" fill="#E63946"/>
+          <path d="M127.6 145.2C112.2 145.2 101.4 134.4 101.4 119.4C101.4 104.4 112.2 93.6 127.6 93.6C137.6 93.6 145.4 98 149.6 105.4L138.8 112.2C136.2 107.8 132.4 105.4 127.4 105.4C119.6 105.4 114.8 111 114.8 119.4C114.8 127.8 119.6 133.4 127.4 133.4C132.6 133.4 136.6 131 139.2 126.4L150 133.2C145.6 140.8 137.8 145.2 127.6 145.2Z" fill="#FFFFFF"/>
+          <path d="M160 76H173.4V114.6L193.4 94.8H209.8L188.2 115.6L211.2 144H194.6L178.8 124.2L173.4 129.4V144H160V76Z" fill="#FFFFFF"/>
+          <circle cx="233" cy="135.5" r="9.5" fill="#FFD700"/>
+        </svg>
+        <div class="text-xs text-neutral-400">
+          <p class="text-white font-medium" data-i18n="footer.company">Reel Luck Limited</p>
+          <p data-i18n="footer.copy">&copy; 2026 Reel Luck Limited. All rights reserved.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-5 text-xs text-neutral-400">
+        <a href="#films" class="hover:text-white transition-colors" data-i18n="nav.films">Films</a>
+        <a href="#commercials" class="hover:text-white transition-colors" data-i18n="nav.commercials">Commercials</a>
+        <a href="#about" class="hover:text-white transition-colors" data-i18n="nav.about">About</a>
+        <a href="mailto:info@reelluck.hk" class="hover:text-rlYellow transition-colors">info@reelluck.hk</a>
+        <div class="flex items-center rounded-full border border-neutral-700 p-0.5 text-[10px] font-semibold">
+          <button type="button" onclick="setLanguage('en')" class="lang-btn-en-ft px-2 py-0.5 rounded-full transition-colors">EN</button>
+          <button type="button" onclick="setLanguage('zh')" class="lang-btn-zh-ft px-2 py-0.5 rounded-full transition-colors">繁中</button>
+        </div>
+        <button type="button" onclick="openGuideModal()" class="px-3 py-1.5 rounded border border-neutral-700 text-neutral-300 hover:border-rlYellow hover:text-rlYellow transition-colors" data-i18n="footer.guide">
+          How to Add Video &amp; Works
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       MODAL 1: PROJECT DETAIL MODAL WITH 16:9 MEDIA CAROUSEL
+       ===================================================================== -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-6 md:p-10" role="dialog" aria-modal="true">
+    <div class="max-w-4xl mx-auto bg-white rounded-2xl overflow-hidden shadow-2xl border border-neutral-200 my-4">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-neutral-200 bg-neutral-50">
+        <div id="modal-badges" class="flex flex-wrap items-center gap-2"></div>
+        <button type="button" onclick="closeDetailModal()" class="p-2 rounded-lg text-neutral-500 hover:text-rlBlack hover:bg-neutral-200/70 transition-colors" aria-label="Close">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div id="modal-media-container" class="relative aspect-video bg-rlDeep w-full overflow-hidden select-none"></div>
+      <div id="modal-thumbnails" class="hidden bg-neutral-950 px-4 py-2.5 flex items-center gap-2 overflow-x-auto border-b border-neutral-800"></div>
+
+      <div class="p-6 sm:p-8 lg:p-10 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 border-b border-neutral-200 pb-5">
+          <div>
+            <h3 id="modal-title" class="font-display text-2xl sm:text-3xl font-bold text-rlBlack"></h3>
+            <p id="modal-subtitle" class="text-sm text-neutral-500 mt-1"></p>
+          </div>
+          <span id="modal-year-runtime" class="text-xs font-semibold uppercase tracking-widest text-neutral-500"></span>
+        </div>
+
+        <div id="modal-laurels-box" class="hidden p-4 rounded-xl bg-amber-50/70 border border-rlYellow/60">
+          <span class="block text-[11px] font-bold uppercase tracking-widest text-amber-900 mb-1" data-i18n="modal.notes">Notes / Selection</span>
+          <p id="modal-laurels" class="text-sm text-neutral-800 font-medium whitespace-pre-line leading-relaxed"></p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-widest text-neutral-400 mb-2" data-i18n="modal.overview">Synopsis / Overview</h4>
+          <p id="modal-synopsis" class="text-sm sm:text-base text-neutral-700 leading-relaxed"></p>
+        </div>
+
+        <div id="modal-credits-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-neutral-200 text-sm"></div>
+
+        <div class="pt-4 border-t border-neutral-200 flex flex-wrap items-center justify-between gap-4">
+          <button type="button" id="modal-inquire-btn" class="px-6 py-3 bg-rlBlue text-white text-xs font-semibold uppercase tracking-widest rounded-md hover:bg-rlBlack transition-colors" data-i18n="modal.inquire">
+            Inquire About This Project
+          </button>
+          <button type="button" onclick="closeDetailModal()" class="px-5 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 hover:text-rlBlack" data-i18n="modal.close">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: FULL-SCREEN SHOWREEL LIGHTBOX
+       ===================================================================== -->
+  <div id="showreel-modal" class="fixed inset-0 z-50 hidden bg-black flex flex-col items-center justify-center" role="dialog" aria-modal="true">
+    <div class="absolute top-0 inset-x-0 z-20 flex items-center justify-between px-6 py-5 bg-gradient-to-b from-black/80 to-transparent">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-rlRed"></span>
+        <span class="text-xs font-semibold uppercase tracking-widest text-white">Reel Luck — Showreel (00:58)</span>
+      </div>
+      <button type="button" onclick="closeShowreelModal()" class="p-2 rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors" aria-label="Close Showreel">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="showreel-player-slot" class="w-full h-full flex items-center justify-center p-0 sm:p-8"></div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: ABOUT PHOTO LIGHTBOX
+       ===================================================================== -->
+  <div id="photo-lightbox" class="fixed inset-0 z-50 hidden bg-black/92 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8" role="dialog" aria-modal="true">
+    <button type="button" onclick="closePhotoLightbox()" class="absolute top-5 right-5 z-20 p-2.5 rounded-full bg-white/10 hover:bg-white/25 text-white transition-colors" aria-label="Close Photo">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+    </button>
+
+    <button id="photo-lightbox-prev" type="button" onclick="prevPhotoLightbox()" class="hidden absolute left-4 sm:left-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center transition-colors" aria-label="Previous Photo">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+    </button>
+
+    <button id="photo-lightbox-next" type="button" onclick="nextPhotoLightbox()" class="hidden absolute right-4 sm:right-6 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 border border-white/20 text-white flex items-center justify-center transition-colors" aria-label="Next Photo">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+    </button>
+
+    <figure class="max-w-5xl w-full flex flex-col items-center">
+      <div class="w-full max-h-[80vh] flex items-center justify-center overflow-hidden rounded-xl border border-neutral-800 bg-rlDeep">
+        <img id="photo-lightbox-img" src="" alt="" class="max-w-full max-h-[80vh] object-contain" />
+      </div>
+      <figcaption class="mt-4 flex items-center justify-between gap-4 w-full max-w-5xl text-sm text-neutral-300 px-1">
+        <span id="photo-lightbox-caption"></span>
+        <span id="photo-lightbox-counter" class="text-xs font-semibold uppercase tracking-widest text-neutral-500 shrink-0"></span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: HOW TO ADD VIDEO & WORKS GUIDE
+       ===================================================================== -->
+  <div id="guide-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-4 sm:p-8" role="dialog" aria-modal="true">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl p-6 sm:p-8 border border-neutral-200 shadow-2xl my-8 space-y-5">
+      <div class="flex items-center justify-between border-b border-neutral-200 pb-4">
+        <h3 class="font-display text-xl font-bold text-rlBlack" data-i18n="guide.title">How to Add Video &amp; Works</h3>
+        <button type="button" onclick="closeGuideModal()" class="text-neutral-500 hover:text-rlBlack p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="space-y-4 text-sm text-neutral-700 leading-relaxed">
+        <ol class="list-decimal pl-5 space-y-2.5">
+          <li data-i18n="guide.step1">Place your showreel file named <strong>video_1.mp4</strong> in the exact same folder as <strong>index.html</strong>. It will automatically play full-bleed on load.</li>
+          <li data-i18n="guide.step2">To add or edit bilingual Films and Commercials, open <strong>index.html</strong> and edit the <strong>SITE_DATA</strong> object near the top of the <code>&lt;script&gt;</code> section.</li>
+          <li data-i18n="guide.step3">Leave <code>posterUrl</code> / <code>stillUrl</code> empty to use the built-in Bauhaus editorial artwork, or paste your own <code>./assets/...</code> / <code>https://...</code> URLs. Use <code>gallery: ["assets/...", "assets/..."]</code> to add multiple stills to the modal Carousel.</li>
+          <li data-i18n="guide.step4">To update the <strong>About Us</strong> banner, team portraits, and studio moments gallery, place photos under <code>assets/about/</code> and fill in the URLs inside <code>SITE_DATA.about</code> and <code>SITE_DATA.team</code>.</li>
+        </ol>
+
+        <div class="relative bg-rlDeep text-neutral-100 rounded-xl p-4 text-xs font-mono overflow-x-auto">
+          <button type="button" onclick="copySnippet()" class="absolute top-3 right-3 px-2.5 py-1 bg-white/15 hover:bg-rlYellow hover:text-rlBlack rounded text-[11px] font-sans font-semibold transition-colors" data-i18n="guide.copySnippet">Copy Snippet</button>
+          <pre id="guide-snippet">{
+  id: "film-new",
+  title: { en: "Next", zh: "下一位" },
+  year: "2027",
+  runtime: "80 min",
+  director: { en: "Kang Jun", zh: "康君" },
+  status: "In Production",
+  format: "Feature",
+  roles: ["Production", "International Sales"],
+  posterUrl: "",
+  stillUrl: "assets/Next/still-1.jpg",
+  gallery: [
+    "assets/Next/still-1.jpg",
+    "assets/Next/still-2.jpg",
+    "assets/Next/still-3.jpg"
+  ],
+  videoEmbedUrl: "",
+  synopsis: {
+    en: "The story takes place inside a private barbershop. Tucked away in an old residential compound in Shanghai, it feels like an “underground rendezvous point”. On a seemingly ordinary day, a down-and-out independent filmmaker, an anxious mother of two, a multilingual landlord trapped in the stock market, a drag queen torn between institutional constraints and cyberspace, and an exhausted beat cop take turns in the barber’s chair. Through a pair of scissors, their lives capture the pulse of ordinary people navigating the algorithmic age, delayed retirement, and waves of layoffs.",
+    zh: "在上海一個老舊的小區內，隱匿著一家私人理髮工作室，宛如「地下接頭點」。在看似尋常的一天裡，落魄的獨立導演，焦慮的二胎媽媽，精通四國語言卻被股市套牢的房東，在體制與賽博世界撕裂的變裝皇後，以及疲憊的基層警察輪番登場。一把剪刀，串聯起普通人在算法世代、延遲退休和裁員潮下的真實呼吸。"
+  },
+  credits: {
+    director: { en: "Kang Jun", zh: "康君" },
+    producer: { en: "Fruit Lee & Yu Jing", zh: "李國真、于婧" },
+    post: { en: "Reel Luck", zh: "Reel Luck 後期製作" },
+    sales: { en: "Reel Luck (info@reelluck.hk)", zh: "瑞映國際 (info@reelluck.hk)" }
+  }
+}</pre>
+        </div>
+      </div>
+      <div class="pt-3 border-t border-neutral-200 flex justify-end">
+        <button type="button" onclick="closeGuideModal()" class="px-5 py-2.5 bg-rlBlack text-white text-xs font-semibold uppercase tracking-wider rounded-md" data-i18n="guide.done">Got It</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-rlBlack text-white text-xs font-semibold tracking-wider shadow-2xl border border-neutral-700"></div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: CENTRALIZED BILINGUAL DATA & INTERACTION ENGINE
+       ===================================================================== -->
+  <script>
+    /**
+     * =======================================================================
+     * SITE_DATA — Edit this single object to update your Showreel & Projects
+     * =======================================================================
+     */
+    const SITE_DATA = {
+      showreel: {
+        previewVideoUrl: "./video_1.mp4",
+        fullVideoUrl: "./video_1.mp4",
+        // Optional: paste a Vimeo/YouTube embed URL to override the modal video
+        fullEmbedUrl: "",
+        duration: "00:58"
+      },
+
+      about: {
+        bannerUrl: "assets/banner.jpg", // Put banner photo here, e.g. "assets/about/studio-banner.jpg"
+        bannerCaption: {
+          en: "",
+          zh: ""
+        },
+        photos: [
+          {
+            url: "assets/Photo/moment-1.jpg", // e.g. "assets/about/moment-1.jpg"
+            caption: { en: "On Set · Principal Photography", zh: "拍攝現場" },
+            palette: { bg: "#005BBB", accent: "#FFD700", shape: "#FFFFFF" }
+          },
+          {
+            url: "assets/Photo/festival-2.jpg", // e.g. "assets/about/moment-3.jpg"
+            caption: { en: "International Festivals & Markets", zh: "國際影展與電影市場" },
+            palette: { bg: "#E63946", accent: "#FFD700", shape: "#111111" }
+          }
+        ]
+      },
+
+      team: [
+        {
+          id: "team-1",
+          name: { en: "Chen Pingxuan", zh: "陳凭軒" },
+          initials: "",
+          role: { en: "Co-Founder · Critic · Producer", zh: "聯合創辦人 · 影評人 · 監製" },
+          photoUrl: "assets/Photo/Chen.jpg", // Put portrait photo here, e.g. "assets/about/yujing.jpg"
+          photoPosition: "object-top",
+          accentColor: "#005BBB",
+          palette: { bg: "#005BBB", accent: "#FFD700", shape: "#FFFFFF" },
+          bio: {
+            en: "Co-founder of Reel Luck Limited, overseeing company operations, production partnerships, and the coordination of international projects, while driving cross-border collaborations across fiction films, documentaries, and commercial productions. Mr. Chen is a member of FIPRESCI and the Académie des Lumières; he was a Golden Globes voter and has served on the FIPRESCI jury at Berlinale and the selection jury at the FIRST International Film Festival in Xining.",
+            zh: "瑞映國際有限公司聯合創辦人，負責公司營運與國際項目統籌。國際影評人協會（費比西）和巴黎盧米埃學院成員，曾擔任美國電影金球獎、柏林國際影展費比西獎以及西寧FIRST青年影展評審。"
+          },
+          email: "chen@reelluck.hk"
+        },
+        {
+          id: "team-2",
+          name: { en: "Yu Jing", zh: "于婧" },
+          initials: "",
+          role: { en: "Co-Founder · Producer · Director · Editor", zh: "聯合創辦人 · 監製 · 導演 · 剪接師" },
+          photoUrl: "assets/Photo/Yu.jpg", // Put portrait photo here, e.g. "assets/about/pingxuan.jpg"
+          photoPosition: "object-top",
+          accentColor: "#FFD700",
+          palette: { bg: "#1A1A1A", accent: "#E63946", shape: "#FFD700" },
+          bio: {
+            en: "Director, Producer, and Editor. Co-founder of Reel Luck Limited, overseeing film production and international collaborations, and facilitating cross-border, multilingual partnerships across fiction films, documentaries, and commercial productions. Served on the selection committee for the Shanghai International Film Festival and the FIRST International Film Festival in Xining.  Currently an adjunct professor at CIEE. Guest lecturer at NYU Shanghai.",
+            zh: "導演、監製、剪接師。瑞映國際有限公司聯合創辦人，負責影片製作與國際協作，推動劇情片、紀錄片及商業影像的跨地多語言合作。曾担任上海国际电影节及西寧FIRST青年影展评审。现为美国国际教育交流协会（CIEE）兼职教授，面向外籍学生讲授华语电影研究课程。曾受邀在纽约大学上海分校担任客座讲师。"
+          },
+          email: "yu@reelluck.hk"
+        },
+         {
+          id: "team-3",
+          name: { en: "Chen Li", zh: "陳立" },
+          initials: "",
+          role: { en: "Director · Artist · Researcher", zh: "導演 · 藝術家 · 研究者" },
+          photoUrl: "assets/Photo/Chenli.jpg", // Put portrait photo here, e.g. "assets/about/pingxuan.jpg"
+          photoPosition: "object-top",
+          accentColor: "#E63946",
+          palette: { bg: "#1A1A1A", accent: "#E63946", shape: "#FFD700" },
+          bio: {
+            en: "Experienced documentary filmmaker, specialising in documentary filmmaking and documentary-style video production. From 2023 to 2024, she was an artistic research fellow at the PreDoc programme in Performing Arts and Film at the Zurich University of the Arts (Switzerland). Now based in Helsinki, Finland.",
+            zh: "資深紀錄片導演。擅長紀錄片和紀錄片式的影片製作。2023至2024年，她獲選為瑞士蘇黎世藝術大學（Zurich University of the Arts）表演藝術與電影領域 PreDoc 計畫的藝術研究員。目前常駐芬蘭赫爾辛基。"
+          },
+          email: "francis.li.chen@gmail.com"
+        },
+        {
+          id: "team-4",
+          name: { en: "Chris Song", zh: "宋悅鑫" },
+          initials: "",
+          role: { en: "Photographer", zh: "攝影指導" },
+          photoUrl: "assets/Photo/Song.jpg", // Put portrait photo here, e.g. "assets/about/yujing.jpg"
+          photoPosition: "object-top",
+          accentColor: "#005BBB",
+          palette: { bg: "#005BBB", accent: "#FFD700", shape: "#FFFFFF" },
+          bio: {
+            en: "Graduated from Shanghai Theatre Academy. Films for which he served as Director of Photography have been selected for competition at the following film festivals: Short Shorts Film Festival & Asia, Tampere Film Festival, Shanghai International Film Festival, Pingyao International Film Festival, FIRST International Film Festival, NOWNESS Talents, etc.",
+            zh: "畢業於上海戲劇學院。曾擔任攝影指導的影片入圍以下影展：日本 Short Shorts 國際短片影展、芬蘭坦佩雷國際電影節、上海國際電影節、平遙國際電影展、FIRST 青年影展、NOWNESS 天才計劃等。"
+          },
+          email: "chrissong202@qq.com"
+        }
+      ],
+
+      films: [
+        {
+          id: "film-1",
+          title: { en: "Next", zh: "下一位" },
+          year: "2027",
+          runtime: "80 min",
+          director: { en: "Kang Jun", zh: "康君" },
+          status: "In Production",
+          format: "Feature",
+          roles: ["Production", "International Sales"],
+          posterUrl: "",
+          stillUrl: "assets/Next/still-1.jpg",
+          gallery: [
+            "assets/Next/still-1.jpg",
+            "assets/Next/still-2.jpg",
+            "assets/Next/still-3.jpg",
+            "assets/Next/still-4.jpg",
+            "assets/Next/still-5.jpg",
+            "assets/Next/still-6.jpg",
+            // Add more stills: "assets/Next/still-2.jpg", "assets/Next/still-3.jpg"
+          ],
+          videoEmbedUrl: "",
+          palette: { bg: "#005BBB", accent: "#FFD700", shape: "#FFFFFF", dark: false },
+          laurels: {
+            en: "",
+            zh: ""
+          },
+          synopsis: {
+            en: "The story takes place inside a private barbershop. Tucked away in an old residential compound in Shanghai, it feels like an “underground rendezvous point”. On a seemingly ordinary day, a down-and-out independent filmmaker, an anxious mother of two, a multilingual landlord trapped in the stock market, a drag queen torn between institutional constraints and cyberspace, and an exhausted beat cop take turns in the barber’s chair. Through a pair of scissors, their lives capture the pulse of ordinary people navigating the algorithmic age, delayed retirement, and waves of layoffs.",
+            zh: "在上海一個老舊的小區內，隱匿著一家私人理髮工作室，宛如「地下接頭點」。在看似尋常的一天裡，落魄的獨立導演，焦慮的二胎媽媽，精通四國語言卻被股市套牢的房東，在體制與賽博世界撕裂的變裝皇後，以及疲憊的基層警察輪番登場。一把剪刀，串聯起普通人在算法世代、延遲退休和裁員潮下的真實呼吸。"
+          },
+          credits: {
+            director: { en: "Kang Jun", zh: "康君" },
+            producer: { en: "Fruit Lee, Yu Jing", zh: "李國真、于婧" },
+            casting: { en: "Kang Jun, Liu Lingfei", zh: "康君、劉令飛" },
+            status: { en: "Now Shooting", zh: "拍攝階段" }
+          }
+        },
+        {
+          id: "film-2",
+          title: { en: "Too Much Happiness", zh: "Too Much Happiness" },
+          year: "2027",
+          runtime: "110 min",
+          director: { en: "Liang Jingyuan", zh: "梁靜圓" },
+          status: "In Production",
+          format: "Feature",
+          roles: ["Production", "International Sales"],
+          posterUrl: "",
+          stillUrl: "",
+          gallery: [
+            "assets/TMH/still-1.jpg",
+            "assets/TMH/still-2.jpg",
+            "assets/TMH/still-3.jpg",
+            "assets/TMH/still-4.jpg",
+            "assets/TMH/still-5.jpg",
+            "assets/TMH/still-6.jpg",
+            "assets/TMH/still-7.jpg",
+          ],
+          videoEmbedUrl: "",
+          palette: { bg: "#E63946", accent: "#FFD700", shape: "#0A0A0A", dark: true },
+          laurels: {
+            en: "Co-Production Open",
+            zh: "尋求法國合拍"
+          },
+          synopsis: {
+            en: "Zhong Ling, a documentary filmmaker living in Paris, returns to Beijing, haunted by guilt after Rui, with whom she shared an intimacy, dies by suicide. Reuniting with Fangfang, Chunzi and Li Lu, Zhong Ling tries to piece together Rui’s final days. Images from past fiction films, documentaries and personal archives intrude into the present, reflecting the changes in each of her friends. When she reunites with Tong, a girl she filmed over the years, she puts down her camera. Finally, she travels alone to the farm where Rui died and sees the landscape Rui left behind.",
+            zh: "紀錄片導演鐘靈住在巴黎。昔日與她共享過親密時光的瑞在北京自殺。她帶著愧疚重返兩人曾逃離的城市。借宿的朋友晶意外失聯。鐘靈與芳芳、純子和李璐重逢，試圖拼湊瑞生前的經歷。過去的劇情片、紀錄片與私人影像闖入當下，映照朋友們各自的變化。重遇多年跟拍的彤後，鐘靈放下攝影機。她獨自前往瑞離世的農場，看見了瑞留給她的風景。"
+          },
+          credits: {
+            director: { en: "Liang Jingyuan", zh: "梁靜圓" },
+            producer: { en: "Li Yuwen, Huang Wenting, Yu Jing", zh: "李郁文、黃文亭、于婧" },
+            casting: { en: "Yoko Lee, Song Ziyi, Chunzi, Huang Lu, Tong", zh: "李奧洋、宋姿毅、純子、黃璐、彤" },
+            status: { en: "Now Shooting", zh: "拍攝階段" }
+          }
+        },
+        {
+          id: "film-3",
+          title: { en: "The Wolf", zh: "紅塵情歌" },
+          year: "2026",
+          runtime: "88 min",
+          director: { en: "Gu Wancheng, Prasad Shetty", zh: "顧晚成、Prasad Shetty" },
+          status: "Completed",
+          format: "Documentary",
+          roles: ["Post-Production"],
+          posterUrl: "assets/Wolf/poster_the wolf_2.jpg",
+          stillUrl: "",
+          gallery: [
+            "assets/Wolf/still-1.jpg",
+            "assets/Wolf/still-2.jpg",
+            "assets/Wolf/still-3.jpg",
+            "assets/Wolf/still-4.jpg",
+          ],
+          videoEmbedUrl: "",
+          palette: { bg: "#0A0A0A", accent: "#FFD700", shape: "#005BBB", dark: true },
+          laurels: {
+            en: "Sheffield DocFest 2026 International First Feature Competition\n18th IDSFFK Official Slection International Non-Fiction\nSlamdance Film Festival 2027",
+            zh: "2026 英國謝菲爾德國際紀錄片影展 首部國際長片競賽單元\n第十八屆喀拉拉國際紀錄片與短片電影節 國際非虛構單元\n2027 美國斯蘭丹斯影展"
+          },
+          synopsis: {
+            en: "Known as 'Wolf,' Yuan is a mother, business owner and lesbian who remains married while caring for her aging husband. Her life has been shaped by compromise at every turn, her identity negotiated within rigid family and societal expectations. Now, with her daughter grown, she is finally claiming space for herself and a new relationship with a woman thirty years her junior. But in a country where personal desire and duty are rarely allowed to coexist, nothing stays simple for long. Shot on iPhone with striking observational intimacy, The Wolf weaves past and present into a compelling portrait of a woman who has spent decades navigating the gap between the life she was given and the one she wants.",
+            zh: "老袁是一位母親、企業主及女同性戀者，她在照顧年邁丈夫的同時仍維持婚姻關係。她的人生在每個轉折點都被迫妥協，身份在嚴格的家庭與社會期望中被協商。如今，隨著女兒長大成人，她終於可以做自己，與一位比她小三十歲的女性發展新關係。然而，在一個個人慾望與責任鮮少能共存的國度裡，簡單的事物總是難以持久。《紅塵情歌》以 iPhone 拍攝，呈現出令人驚艷的觀察式親密感，將過去與現在交織成一幅引人入勝的肖像，描繪了在責任和渴望之間穿梭的女性。"
+          },
+          credits: {
+            director: { en: "Gu Wancheng, Prasad Shetty", zh: "顧晚成、Prasad Shetty" },
+            production: { en: "Kabir Khan Films", zh: "卡比爾·汗電影公司" },
+            format: { en: "16:9 / Color / Stereo & 5.1", zh: "1.85:1／彩色／立體聲及 5.1" },
+            editor: { en: "Yu Jing", zh: "于婧" }
+          }
+        },
+        {
+          id: "film-4",
+          title: { en: "A Perfect Life", zh: "完美人生" },
+          year: "2026",
+          runtime: "77 min",
+          director: { en: "He Xiaopei", zh: "何小培" },
+          status: "Completed",
+          format: "Documentary",
+          roles: ["International Sales"],
+          posterUrl: "assets/APL/poster-2.jpg",
+          stillUrl: "",
+          gallery: [
+            "assets/APL/still-1.jpg",
+            "assets/APL/still-2.jpg",
+            "assets/APL/still-3.jpg"
+          ],
+          videoEmbedUrl: "",
+          palette: { bg: "#FFD700", accent: "#E63946", shape: "#0A0A0A", dark: false },
+          laurels: {
+            en: "",
+            zh: ""
+          },
+          synopsis: {
+            en: "Yov is a poet and performer who choose to give up her three houses by the Brighton Sea and live in the woods. I want to use her poems and performances to tell her life stories. Her life taught me that wealth is not the most important thing in the world, happiness can be found in the nature and creativity.",
+            zh: "Yov是一位詩人和表演者，她選擇放棄布萊頓海邊的三棟房子，搬到森林裡生活。我想用她的詩歌和表演來講述她的生活。她的生活教會我，財富不是世界上最重要的事情，幸福可以在大自然和創造力中找到。"
+          },
+          credits: {
+            director: { en: "He Xiaopei", zh: "何小培" },
+            producer: { en: "He Xiaopei", zh: "何小培" },
+            editor: { en: "Anupama Chandra", zh: "Anupama Chandra" },
+            sales: { en: "Reel Luck (info@reelluck.hk)", zh: "瑞映國際 (info@reelluck.hk)" }
+          }
+        },
+        {
+          id: "film-5",
+          title: { en: "A Man Stood in the Grass", zh: "石人" },
+          year: "2026",
+          runtime: "14 min",
+          director: { en: "Tsentsentanaa", zh: "斯琴塔娜" },
+          status: "Completed",
+          format: "Short",
+          roles: ["International Sales"],
+          posterUrl: "assets/Stone/poster-2.jpg",
+          stillUrl: "assets/Stone/422.jpg",
+          gallery: [
+            "assets/Stone/422.jpg",
+            "assets/Stone/423.jpg",
+            "assets/Stone/424.jpg",
+            "assets/Stone/425.jpg"
+          ],
+          videoEmbedUrl: "",
+          palette: { bg: "#141414", accent: "#E63946", shape: "#FFFFFF", dark: true },
+          laurels: {
+            en: "",
+            zh: ""
+          },
+          synopsis: {
+            en: "When sixteen-year-old Anchinhuu loses her father, grief leaves her with a single, desperate wish: to dress him in his traditional Mongolian robe and boots before he is gone forever. In the concrete indifference of a modern town, even this small act of love becomes nearly impossible. Her father belonged to the steppe, a world watched over by the khun chuluu, ancient man-stones that have stood for centuries as guardians of the nomadic people, their herds, and their way of life. That world is vanishing, yielding quietly to a different order. In the long hours before dawn, Anchinhuu glimpses her father one last time: riding free across an open grassland. There also stands the khun chuluu, as he always has — watching, waiting, unmoved.",
+            zh: "十六歲這年夏天，昂沁夫失去了父親。巨大的悲痛讓她不知所措，腦海中只剩一個念頭：在永別之前，為父親穿上他最喜歡的傳統蒙古袍和靴子。而這個心願在現代城鎮裡，卻顯得異乎尋常地難以實現。父親的一生，屬於石人庇佑的大草原。千百年來，這些人形石像守護著蒙古牧民和他們的牛羊，是這個民族的精神依託與身份之根。而草原上世代相傳的生活方式，正在被另一種秩序悄然取代。夜幕降臨，昂沁夫恍惚間看見父親在草原上自由馳騁。石人依然矗立，凝視眾生，巋然不動。"
+          },
+          credits: {
+            director: { en: "Tsentsentanaa", zh: "斯琴塔娜" },
+            executiveProducer: { en: "Derek Yee Tung-Sing", zh: "爾冬升" },
+            creativeConsultant: { en: "Bayanyureel", zh: "巴音額日勒" },
+            sales: { en: "Reel Luck (info@reelluck.hk)", zh: "瑞映國際 (info@reelluck.hk)" }
+          }
+        },
+        {
+          id: "film-6",
+          title: { en: "When Lesbians Divorces Gay Man", zh: "六大皆空" },
+          year: "2024",
+          runtime: "78 min",
+          director: { en: "He Xiaopei", zh: "何小培" },
+          status: "Completed",
+          format: "Documentary",
+          roles: ["International Sales"],
+          posterUrl: "assets/Lesbians/poster.jpg",
+          stillUrl: "",
+          gallery: [
+            "assets/Lesbians/still-1.jpg",
+            "assets/Lesbians/still-2.jpg",
+            "assets/Lesbians/still-3.jpg"
+          ],
+          videoEmbedUrl: "",
+          palette: { bg: "#005BBB", accent: "#E63946", shape: "#FFD700", dark: true },
+          laurels: {
+            en: "Beijing Queer Film Festival 2024",
+            zh: "2024 北京愛酷電影周"
+          },
+          synopsis: {
+            en: "HE Xiaopei, a leading queer feminist filmmaker, has consistently spotlighted the lives of lesbians couples. She has documented the experiences of lesbians and gay men negotiating contract marriages in China. This third episode delves into their divorces, and examines their life ten years later, during the Covid and post-Covid period.",
+            zh: "何小培，中國最具影響力的酷兒女性主義導演之一，一直關注女同性戀群體的生活。她曾拍攝過女同性戀與男同性戀在中國形婚的經歷。本片是該係列第三部作品，聚焦於這些女同性戀的離婚過程，並探討了十年後，在疫情及後疫情時期，她們的生活狀態。"
+          },
+          credits: {
+            director: { en: "He Xiaopei", zh: "何小培" },
+            producer: { en: "He Xiaopei", zh: "何小培" },
+            sales: { en: "Reel Luck (info@reelluck.hk)", zh: "瑞映國際 (info@reelluck.hk)" },
+            editor: { en: "He Xiaopei, Yu Jing", zh: "何小培、于婧" }
+          }
+        },
+        {
+          id: "film-7",
+          title: { en: "The Eyes", zh: "深瞳" },
+          year: "2024",
+          runtime: "14 min",
+          director: { en: "Yu Jing", zh: "于婧" },
+          status: "Completed",
+          format: "Short",
+          roles: ["Production", "International Sales"],
+          posterUrl: "assets/Eyes/poster.jpg",
+          stillUrl: "",
+          gallery: [
+            "assets/Eyes/still-1.jpg",
+            "assets/Eyes/still-2.jpg",
+            "assets/Eyes/still-3.jpg",
+            "assets/Eyes/still-4.jpg",
+            "assets/Eyes/still-5.jpg"
+          ],
+          videoEmbedUrl: "",
+          palette: { bg: "#0A0A0A", accent: "#FFD700", shape: "#005BBB", dark: true },
+          laurels: {
+            en: "short shorts film festival & asia - 2025 Shortlisted\nCyprus International Film Festival - 2024 Nominee WIFT\nAsia South East Short Film Festival - 2024 Special Mention\nThe Bay International Film Festival - 2024 Official Selection",
+            zh: "2025 SSFF & ASIA 短名單\n2024 賽普勒斯國際影展 女性影人單元提名\n2024 東南亞短片影展 特別提及\n2024 英國灣區國際影展 官方入選"
+          },
+          synopsis: {
+            en: "High school student Zhang Ci'en was living under the strict control of her father. When summer vacation arrived, she sneaked out to play with her friend Li. Meanwhile a child living in her neighbourhood went missing… ",
+            zh: "高中的張慈恩在父親嚴格的控制下生活。當暑假來臨時，她偷偷溜出去和朋友李玩。同時，住在她社區的一個孩子失蹤了… "
+          },
+          credits: {
+            director: { en: "Yu Jing", zh: "于婧" },
+            producer: { en: "Song Jiayi, Yu Jing", zh: "宋佳依、于婧" },
+            casting: { en: "Liu Yiyi, Tao Dian, Wu Wei", zh: "劉咿伊、陶典、吳偉" },
+            photographer: { en: "Chris Song", zh: "宋悅鑫" }
+          }
+        },
+        {
+          id: "film-8",
+          title: { en: "Bad Women of China", zh: "中華壞女人" },
+          year: "2021",
+          runtime: "79 min",
+          director: { en: "He Xiaopei", zh: "何小培" },
+          status: "Completed",
+          format: "Documentary",
+          roles: ["International Sales"],
+          posterUrl: "assets/Badwomen/poster.jpg",
+          stillUrl: "",
+          gallery: [
+            "assets/Badwomen/still-1.jpg",
+            "assets/Badwomen/still-2.jpg",
+            "assets/Badwomen/still-3.jpg",
+            "assets/Badwomen/still-4.jpg"
+          ],
+          videoEmbedUrl: "",
+          palette: { bg: "#005BBB", accent: "#E63946", shape: "#FFD700", dark: true },
+          laurels: {
+            en: "Beijing Queer Film Festival 2021\nUK Queer East Festival 2022\nChinese Indie Cinema in Berlin 2023\n Sino-French Film and Television Exchange Association Film Festival 2023\nMulan International Film Festival 2023\nReal China NYU Biennial 2024\nSpecial Program Ways of Seeing Queer China 2026",
+            zh: "2021 北京愛酷電影周\n2022 英國酷兒東方電影節\n2023 柏林華語影展\n2023 中法影視交流協會影展\n2023 木蘭國際電影節\n2024 真實中國影像雙年展\n2026 特別展映計劃「看見中國酷兒」"
+          },
+          synopsis: {
+            en: "In what began as an attempt at reconciling with her mother through her daughter, He Xiaopei’s first feature length film takes us form the 1920-2020s through the lives, desires, and willpower of her mother, herself, and her daughter as they experience social revolution. Breaking all the rules and desperate for a life to call one’s own, each woman passes to the next the most tender lover and unintentional trauma.",
+            zh: "起初是試圖通過她的女兒訪談她的母親，以期實現母女和解。通過她的母親、她自己和女兒的生活與慾望，何小培讓大家看到自1920至2020年代的100年間，中國社會的變化，以及自己家的女人們，如何打破各種傳統規範，去追求自己的生活慾望，同時也把溫柔的愛、堅韌的意志和無意的傷害代代相傳。"
+          },
+          credits: {
+            director: { en: "He Xiaopei", zh: "何小培" },
+            producer: { en: "He Xiaopei", zh: "何小培" },
+            sales: { en: "Reel Luck (info@reelluck.hk)", zh: "瑞映國際 (info@reelluck.hk)" },
+            editor: { en: "He Xiaopei", zh: "何小培" }
+          }
+        }
+      ],
+
+      commercials: [
+        {
+          id: "comm-1",
+          title: { en: "HEAD × end of S.T.A.Y. : Serve with Speed, BOOM!", zh: "HEAD × S.T.A.Y.創意廣告短片" },
+          client: { en: "Sports", zh: "運動" },
+          categoryKey: "brand",
+          year: "2026",
+          runtime: "02:11",
+          director: { en: "Production", zh: "制作" },
+          stillUrl: "assets/Commercials/HEAD.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/HEAD x end of S.T.A.Y.mp4",
+          palette: { bg: "#E63946", accent: "#FFD700", shape: "#FFFFFF", dark: true },
+          synopsis: {
+            en: "This playful spot was created for HEAD and the 3D-printed car brand End of S.T.A.Y., blending vibrant colors, symmetrical compositions, and rhythmic movement to evoke a distinctly Wes Anderson–esque sense of whimsy. Set in a world where everyday objects become unlikely protagonists, the film embraces the absurdity and humor woven into our daily lives. It’s a celebration of the strange little stories we all live through—charming, offbeat, and delightfully surreal.",
+            zh: "這支充滿玩心的廣告短片為 HEAD 與 3D 列印汽車品牌 End of S.T.A.Y. 量身打造，透過鮮明的色彩、對稱的構圖與富有韻律感的動態，營造出鮮明的魏斯・安德森（Wes Anderson）式奇趣美學。影片構築了一個日常物件也能意外成為主角的世界，以荒誕而幽默的視角，重新演繹交織在日常生活中的種種趣味。這是一場獻給生活中那些奇妙小故事的慶典——迷人、古怪，並帶著令人愉悅的超現實色彩。"
+          },
+          credits: {
+            category: { en: "Commercials & Brand Films", zh: "廣告及品牌短片" },
+            director: { en: "Yu Jing", zh: "于婧" },
+            photographer: { en: "Chris Song", zh: "宋鑫悅" }
+          }
+        },
+        {
+          id: "comm-2",
+          title: { en: "The Owner: Expect the Unexpected", zh: "The Owner眼鏡：翻轉期待" },
+          client: { en: "Fashion", zh: "時尚品牌" },
+          categoryKey: "brand",
+          year: "2021",
+          runtime: "02:00",
+          director: { en: "Production", zh: "制作" },
+          stillUrl: "assets/Commercials/The Owner-branding.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/The Owner-branding.mp4",
+          palette: { bg: "#111111", accent: "#FFD700", shape: "#005BBB", dark: true },
+          synopsis: {
+            en: "The fashion eyewear brand The Owner challenges conventional stereotypes through a series of interviews with individuals from diverse backgrounds, each living life in their own unexpected way. They include a deaf university student, a female motorcycle-riding art teacher, a boy who wears makeup, a fashion-forward civil servant, and a young environmental activist. Three types of cameras were used during the interviews to create a sense of being observed, simulating the atmosphere of panoptic surveillance systems found in modern cities.",
+            zh: "時尚眼鏡品牌The Owner通過採訪反差感極大的幾位普通人來展現翻轉刻板印象的生活。他們是聾人大學生，騎機車的女性繪畫老師，化妝的男孩，時尚的公務員和年輕的環保工作者。訪談拍攝過程中使用了三種不同類型的攝影機，營造出一種被監視的感受，模擬現代城市中全景監控系統所帶來的氛圍。"
+          },
+          credits: {
+            category: { en: "Commercials & Brand Films", zh: "廣告及品牌短片" },
+            director: { en: "Yu Jing", zh: "于婧" }
+          }
+        },
+        {
+          id: "comm-3",
+          title: { en: "The Owner 2021 Product", zh: "The Owner 2021年度新品" },
+          client: { en: "Fashion", zh: "時尚品牌" },
+          categoryKey: "brand",
+          year: "2021",
+          runtime: "00:25",
+          director: { en: "Production", zh: "制作" },
+          stillUrl: "assets/Commercials/The Owner-product.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/The Owner-product.mp4",
+          palette: { bg: "#005BBB", accent: "#FFFFFF", shape: "#FFD700", dark: true },
+          synopsis: {
+            en: "This product video for a fashion eyewear brand explores how technology integrates into everyday life. The use of “videos within the video” creates a youthful and energetic visual style.",
+            zh: "這是一支為時尚眼鏡品牌製作的產品影片，旨在呈現科技如何融入日常生活。透過「畫中畫影片」（videos within the video）的形式，營造年輕且充滿活力的視覺風格。"
+          },
+          credits: {
+            category: { en: "Commercials & Brand Films", zh: "廣告及品牌短片" },
+            director: { en: "Yu Jing", zh: "于婧" }
+          }
+        },
+        {
+          id: "comm-4",
+          title: { en: "‘Our New City’ Trailer", zh: "《我們的新城》預告片" },
+          client: { en: "Government Institution", zh: "政府機構" },
+          categoryKey: "corporate",
+          year: "2019",
+          runtime: "01:24",
+          director: { en: "Production", zh: "制作" },
+          stillUrl: "assets/Commercials/OurNewCity.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/ournewcity.mp4",
+          palette: { bg: "#FFD700", accent: "#005BBB", shape: "#111111", dark: false },
+          synopsis: {
+            en: "This is the trailer for a documentary commissioned for the 2019 Shanghai Urban Space Art Season. Shanghai has been constructing five “new cities” in its suburban areas. This documentary uses Fengxian, one of the five new cities, as a case study to explore the meaning of urban expansion for ordinary people. While the new city may serve as a playground for architects from around the world, it does not necessarily translate into a comfortable home for its residents. The documentary highlights these multi-layered tensions.",
+            zh: "本影片為紀錄片《我們的新城》的預告片。完整影片為2019年上海城市空間藝術季委託製作的紀錄短片。上海正在郊區建設五座「新城」。本紀錄片以五座新城之一的奉賢為案例，探討城市擴張對普通人而言意味著什麼。對來自世界各地的建築師而言，新城或許是一座實現設計理念的遊樂場，但對居住於此的居民來說，它未必是一個舒適宜居的家園。本紀錄片著重呈現其中多層次的矛盾與張力。"
+          },
+          credits: {
+            category: { en: "Corporate & Institutional", zh: "企業及機構宣傳片" },
+            director: { en: "Chen Li", zh: "陳立" },
+            editor: { en: "Yu Jing", zh: "于婧" }
+          }
+        },
+        {
+          id: "comm-5",
+          title: { en: "Beijing Music Festival 2020", zh: "2020年北京國際音樂節" },
+          client: { en: "Public Institution", zh: "公共機構" },
+          categoryKey: "corporate",
+          year: "2020",
+          runtime: "03:31",
+          director: { en: "Production", zh: "制作" },
+          stillUrl: "assets/Commercials/BMF.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/BMF.mp4",
+          palette: { bg: "#141414", accent: "#E63946", shape: "#FFFFFF", dark: true },
+          synopsis: {
+            en: "In 2020, theatres began to come back to life after a temporary shutdown caused by the pandemic. The Beijing Music Festival marked the revival of live performance venues with this promotional video, while introducing the programme for that year's festival.",
+            zh: "2020年，因疫情而暫時停擺的劇場又重新活躍了起來。北京音樂節用這隻宣傳片來宣告劇場的復甦，並預告當年的活動。"
+          },
+          credits: {
+            category: { en: "Corporate & Institutional", zh: "企業及機構宣傳片" },
+            director: { en: "Chen Li", zh: "陳立" },
+            editor: { en: "Yu Jing", zh: "于婧" }
+          }
+        },
+        {
+          id: "comm-6",
+          title: { en: "The 60th Anniversary of the Reopening of the Philosophy Department, Sichuan University", zh: "四川大學哲學系復系60週年" },
+          client: { en: "Educational Institution", zh: "教育機構" },
+          categoryKey: "corporate",
+          year: "2018",
+          runtime: "06:43",
+          director: { en: "Production", zh: "制作" },
+          stillUrl: "assets/Commercials/SichuanU.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/SichuanU.mp4",
+          palette: { bg: "#005BBB", accent: "#FFD700", shape: "#E63946", dark: true },
+          synopsis: {
+            en: "A commemorative film marking the 60th anniversary of the reopening of the Department of Philosophy at Sichuan University. Through interviews with philosophy faculty members across different generations, the film revisits teaching and academic life in different eras, tracing the evolution of the department’s curriculum — from Marx, Kant, and Heidegger to Chinese philosophy. These diverse intellectual traditions ultimately converge on one fundamental question: What is philosophy?",
+            zh: "四川大學哲學系復系60週年紀念片。影片採訪了不同年齡段的哲學系教師，重現不同年代的教學生活，展現了哲學系教學內容的轉變——從馬克思、康德、海德格爾到中國哲學，最終指向同一個問題：什麼是哲學？"
+          },
+          credits: {
+            category: { en: "Corporate & Institutional", zh: "企業及機構宣傳片" },
+            director: { en: "Yu Jing", zh: "于婧" }
+          }
+        },
+        
+         {
+          id: "comm-7",
+          title: { en: "Married in a Cowboy Bebop way", zh: "動漫風格婚禮影片" },
+          client: { en: "Wedding", zh: "婚禮" },
+          categoryKey: "services",
+          year: "2023",
+          runtime: "01:29",
+          director: { en: "Production", zh: "制作" },
+          stillUrl: "assets/Commercials/WeddingVideo.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/WeddingVideo.mp4",
+          palette: { bg: "#005BBB", accent: "#FFD700", shape: "#E63946", dark: true },
+          synopsis: {
+            en: "This is a playful, non-commercial video created for personal use. A newlywed couple wanted to make a parody inspired by the anime ‘Cowboy Bebop’, incorporating their religious beliefs, everyday life, and shared passion for anime.",
+            zh: "這是一隻非商業用途的趣味性影片。一對新婚夫婦想要拍攝一隻戲仿動畫Cowboy Bebop的影片，並在其中加入他們的宗教信仰、生活日常和動畫愛好。"
+          },
+          credits: {
+            category: { en: "Other", zh: "其他" },
+            director: { en: "Yu Jing", zh: "于婧" },
+            photographer: { en: "Li Yang, Yu Jing", zh: "李陽、于婧" },
+            afterEffect: { en: "Song Jiayi, Yu Jing", zh: "宋佳依、于婧" },
+          }
+        },
+        {
+          id: "comm-8",
+          title: { en: "Workshop: Mots de tête x Young Theater", zh: "工作坊紀錄：Mots de tête x Young劇場" },
+          client: { en: "Public Institution", zh: "公共機構" },
+          categoryKey: "corporate",
+          year: "2024",
+          runtime: "01:13",
+          director: { en: "Production", zh: "制作" },
+          stillUrl: "assets/Commercials/Eric de Sarria x Young Theater.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/Eric de Sarria x Young Theater.mp4",
+          palette: { bg: "#111111", accent: "#FFD700", shape: "#005BBB", dark: true },
+          synopsis: {
+            en: "Corporate video showcasing the puppet workshop directed by Mots de tête in Shanghai.",
+            zh: "企業形象影片，介紹由 Mots de tête 於上海Young劇場主辦的木偶工作坊。"
+          },
+          credits: {
+            category: { en: "Corporate & Institutional", zh: "企業及機構宣傳片" },
+            photographer: { en: "Xia Jiacheng, Yu Jing", zh: "夏嘉誠、于婧" },
+            editor: { en: "Song Jiayi", zh: "宋佳依" }
+          }
+        },
+        {
+          id: "comm-9",
+          title: { en: "eVent Fibrecs x Plliot", zh: "eVent面料 x Plliot" },
+          client: { en: "Fashion", zh: "時尚品牌" },
+          categoryKey: "brand",
+          year: "2026",
+          runtime: "01:37",
+          director: { en: "Post-production", zh: "後期制作" },
+          stillUrl: "assets/Commercials/Final_eVent_KO.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/Final_eVent_KO.mp4",
+          palette: { bg: "#005BBB", accent: "#FFFFFF", shape: "#FFD700", dark: true },
+          synopsis: {
+            en: "Fabric manufacturer eVent partnered with outdoor brand Pelliot to launch a new collection. The video transforms the fabric into a series of hill-like landscapes, highlighting the products’ high-performance capabilities in outdoor environments.",
+            zh: "面料生廠商eVent與戶外品牌Pelliot合作退出新的系列。影片將面料模擬成山丘的形式，突出產品高性能的戶外表現"
+          },
+          credits: {
+            category: { en: "Commercials & Brand Films", zh: "廣告及品牌短片" },
+            post: { en: "Reel Luck", zh: "瑞映國際" }
+          }
+        },
+        {
+          id: "comm-10",
+          title: { en: "MV Rain", zh: "音樂錄像《雨》" },
+          client: { en: "Music Video", zh: "音樂錄像" },
+          categoryKey: "services",
+          year: "2023",
+          runtime: "04:17",
+          director: { en: "Photography, Editing", zh: "攝影、剪接" },
+          stillUrl: "assets/Commercials/Rain.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/Rain.mp4",
+          palette: { bg: "#FFD700", accent: "#005BBB", shape: "#111111", dark: false },
+          synopsis: {
+            en: "This is a narrative-style music video directed by renowned Hong Kong filmmaker Ann Hui for singer Nana Ouyang. The film blends cinematic storytelling with musical performance, showcasing Hui’s signature sensitivity",
+            zh: "這是一支由香港知名電影導演許鞍華為歌手歐陽娜娜執導的敘事風格音樂錄影帶。影片融合電影敘事與音樂演出，展現了許鞍華標誌性的細膩感受力。"
+          },
+          credits: {
+            category: { en: "Music Video", zh: "音樂錄像" },
+            director: { en: "Ann Hui", zh: "許鞍華" },
+            photographer: { en: "Chris Song", zh: "宋鑫悅" },
+            editor: { en: "Yu Jing", zh: "于婧" }
+          }
+        },
+        {
+          id: "comm-11",
+          title: { en: "Foresight Foundation", zh: "睿遠公益" },
+          client: { en: "Foundation", zh: "公益基金會" },
+          categoryKey: "corporate",
+          year: "2024",
+          runtime: "04:33",
+          director: { en: "Post-production", zh: "後期制作" },
+          stillUrl: "assets/Commercials/Rui.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/Rui.mp4",
+          palette: { bg: "#141414", accent: "#E63946", shape: "#FFFFFF", dark: true },
+          synopsis: {
+            en: "Charity Projects Overview of Foresight Foundation.",
+            zh: "睿遠公益基金會慈善項目匯總。"
+          },
+          credits: {
+            category: { en: "Corporate & Institutional", zh: "企業及機構宣傳片" },
+            post: { en: "Reel Luck", zh: "瑞映國際" }
+          }
+        },
+        {
+          id: "comm-12",
+          title: { en: "Zhangjiang Science City", zh: "上海張江科學城" },
+          client: { en: "Government Institution", zh: "政府機構" },
+          categoryKey: "corporate",
+          year: "2023",
+          runtime: "02:24",
+          director: { en: "Post-production", zh: "後期制作" },
+          stillUrl: "assets/Commercials/Zhangjiang.jpg",
+          gallery: [],
+          videoEmbedUrl: "assets/Video/Zhangjiang.mp4",
+          palette: { bg: "#005BBB", accent: "#FFD700", shape: "#E63946", dark: true },
+          synopsis: {
+            en: "The film portrays the landscape of scientific and technological innovation in the area through the diverse stories of ordinary people working in the Science City.",
+            zh: "通過展現在科學城工作的各色普通人，來展現該地區科技創新的面貌。"
+          },
+          credits: {
+            category: { en: "Corporate & Institutional", zh: "企業及機構宣傳片" },
+            post: { en: "Reel Luck", zh: "瑞映國際" }
+          }
+        },
+      ]
+    };
+
+    /**
+     * =======================================================================
+     * I18N DICTIONARY (English & Traditional Chinese)
+     * =======================================================================
+     */
+    const I18N = {
+      en: {
+        pageTitle: "Reel Luck — Film Production, Post-Production & International Sales",
+        "nav.films": "Films",
+        "nav.commercials": "Commercials",
+        "nav.about": "About",
+        "nav.contact": "Contact",
+        "hero.watchFull": "Watch Full Showreel",
+        "hero.loadLocal": "Load Local Video",
+        "hero.soundOff": "Sound Off",
+        "hero.soundOn": "Sound On",
+        "hero.pause": "Pause",
+        "hero.play": "Play",
+        "hero.scroll": "Scroll",
+        "films.all": "All Films",
+        "films.empty": "No films match the selected filters.",
+        "films.showAll": "Show All Films",
+        "films.count": "Showing {n} of {total} titles",
+        "filter.stage": "Stage",
+        "filter.format": "Format",
+        "filter.role": "Role",
+        "filter.all": "All",
+        "filter.reset": "Reset Filters",
+        "stage.inProd": "In Production",
+        "stage.completed": "Completed",
+        "format.feature": "Feature",
+        "format.short": "Short",
+        "format.documentary": "Documentary",
+        "role.production": "Production",
+        "role.post": "Post-Production",
+        "role.sales": "International Sales",
+        "comm.all": "All Commercials",
+        "comm.brand": "Commercials & Brand Films",
+        "comm.corporate": "Corporate & Institutional",
+        "comm.services": "Other",
+        "card.view": "View Details",
+        "card.directedBy": "Directed by",
+        "about.entity": "Reel Luck · Hong Kong",
+        "about.tagline": "Independent cinema & contemporary moving image, crafted in Hong Kong.",
+        "about.teamTitle": "Our Team",
+        "about.galleryTitle": "Behind the Scenes",
+        "about.p1": "Based in Kwun Tong, Hong Kong, Reel Luck Limited operates at the intersection of independent cinema and contemporary commercial filmmaking. We collaborate with emerging and established directors to develop, produce, finish, and distribute distinctive stories across borders.",
+        "about.p2": "From international co-productions and theatrical post-production finishing to global festival & sales strategies and turnkey brand campaigns, we bring cinematic craft and agile execution to every frame.",
+        "about.pillar1Title": "Production & Co-Production",
+        "about.pillar1Desc": "Script development, financing structure, physical production in Hong Kong, Asia, Australia & Europe, and full line-production support for international filmmakers and agencies.",
+        "about.pillar2Title": "Post-Production & Finishing",
+        "about.pillar2Desc": "Creative editorial, theatrical color grading, sound design, and DCP / international broadcast deliverables engineered to festival and distributor standards.",
+        "about.pillar3Title": "International Sales",
+        "about.pillar3Desc": "Bespoke festival positioning, market representation, and worldwide theatrical, streaming, and educational licensing for curated independent films.",
+        "contact.lead": "For international film sales, festival screener requests, co-production proposals, or commercial production inquiries, contact us directly or send a message.",
+        "contact.desk": "General & Sales Desk",
+        "contact.copy": "Copy Email",
+        "contact.copied": "Email copied to clipboard",
+        "contact.studioLabel": "Studio Base",
+        "contact.studioLocation": "2F, Secure House, 68 How Ming Street, Kwun Tong, Hong Kong",
+        "contact.studioNote": "Available for shoots & co-productions across East & Southeast Asia.",
+        "form.name": "Name *",
+        "form.email": "Email *",
+        "form.type": "Inquiry Type",
+        "form.project": "Project Title",
+        "form.message": "Message *",
+        "form.submit": "Send Inquiry",
+        "form.routing": "Opens draft addressed to info@reelluck.hk",
+        "form.success": "Your email draft has been prepared for info@reelluck.hk.",
+        "form.optProd": "Film Production",
+        "form.optPost": "Post-Production",
+        "form.optSales": "International Sales",
+        "form.optComm": "Commercials & Production Services",
+        "form.optGeneral": "General",
+        "footer.company": "Reel Luck Limited",
+        "footer.copy": "© 2026 Reel Luck Limited. All rights reserved.",
+        "footer.guide": "How to Add Video & Works",
+        "modal.notes": "Notes / Selection",
+        "modal.overview": "Synopsis / Overview",
+        "modal.inquire": "Inquire About This Project",
+        "modal.close": "Close",
+        "guide.title": "How to Add Video & Works",
+        "guide.step1": "Place your showreel file named <strong>video_1.mp4</strong> in the exact same folder as <strong>index.html</strong>. It will automatically play full-bleed on load.",
+        "guide.step2": "To add or edit bilingual Films and Commercials, open <strong>index.html</strong> and edit the <strong>SITE_DATA</strong> object near the top of the <code>&lt;script&gt;</code> section.",
+        "guide.step3": "Leave <code>posterUrl</code> / <code>stillUrl</code> empty to use the built-in Bauhaus editorial artwork, or paste your own <code>./assets/...</code> / <code>https://...</code> URLs. Use <code>gallery: [\"assets/...\", \"assets/...\"]</code> to add multiple stills to the modal Carousel.",
+        "guide.step4": "To update the <strong>About Us</strong> banner, team portraits, and studio moments gallery, place photos under <code>assets/about/</code> and fill in the URLs inside <code>SITE_DATA.about</code> and <code>SITE_DATA.team</code>.",
+        "guide.copySnippet": "Copy Snippet",
+        "guide.copiedSnippet": "Snippet copied",
+        "guide.done": "Got It",
+        "carousel.prev": "Previous slide",
+        "carousel.next": "Next slide",
+        "carousel.video": "Video",
+        creditKeys: {
+          director: "Director",
+          producer: "Producer",
+          executiveProducer: "Executive Producer",
+          production: "Production",
+          creativeConsultant: "Creative Consultant",
+          afterEffect: "After Effect",
+          casting: "Cast",
+          editor: "Editor",
+          photographer: "Photographer",
+          post: "Post-Production",
+          sales: "International Sales",
+          status: "Status",
+          format: "Format",
+          territories: "Territories",
+          stage: "Stage",
+          contact: "Contact",
+          sound: "Sound",
+          category: "Category",
+          deliverables: "Deliverables",
+          language: "Language",
+          scope: "Scope",
+          unit: "Unit"
+        }
+      },
+      zh: {
+        pageTitle: "瑞映國際 Reel Luck — 電影製作、後期及國際發行",
+        "nav.films": "電影",
+        "nav.commercials": "商業影片",
+        "nav.about": "關於我們",
+        "nav.contact": "聯絡我們",
+        "hero.watchFull": "完整 Showreel",
+        "hero.loadLocal": "載入本機影片",
+        "hero.soundOff": "靜音",
+        "hero.soundOn": "開啟聲音",
+        "hero.pause": "暫停",
+        "hero.play": "播放",
+        "hero.scroll": "向下",
+        "films.all": "全部影片",
+        "films.empty": "目前篩選條件下沒有符合的影片。",
+        "films.showAll": "顯示全部影片",
+        "films.count": "顯示 {n} / {total} 部影片",
+        "filter.stage": "階段",
+        "filter.format": "片型",
+        "filter.role": "參與角色",
+        "filter.all": "全部",
+        "filter.reset": "重設篩選",
+        "stage.inProd": "製作中",
+        "stage.completed": "已完成",
+        "format.feature": "長片",
+        "format.short": "短片",
+        "format.documentary": "紀錄片",
+        "role.production": "製作",
+        "role.post": "後期製作",
+        "role.sales": "國際發行",
+        "comm.all": "全部商業影片",
+        "comm.brand": "廣告及品牌短片",
+        "comm.corporate": "企業及機構宣傳片",
+        "comm.services": "其他",
+        "card.view": "查看詳情",
+        "card.directedBy": "導演",
+        "about.entity": "瑞映國際 · 香港",
+        "about.tagline": "紮根香港，創作面向世界的獨立電影與當代影像。",
+        "about.teamTitle": "團隊成員",
+        "about.galleryTitle": "工作現場",
+        "about.p1": "瑞映國際有限公司（Reel Luck Limited）紮根香港，專注於獨立電影與當代商業影像創作。我們與新銳及資深導演攜手，從前期開發、製作、後期到國際發行，將富有力量的故事帶向世界。",
+        "about.p2": "無論是國際合拍、院線級後期製作、全球影展與發行策略，抑或商業品牌與委託承製項目，我們都以電影標準與靈活執行對待每一格畫面。",
+        "about.pillar1Title": "電影製作及合拍",
+        "about.pillar1Desc": "涵蓋劇本開發、融資架構、香港、東亞、澳洲及歐洲各地區拍攝製作，以及海外團隊的本地製片統籌。",
+        "about.pillar2Title": "後期製作",
+        "about.pillar2Desc": "提供創意剪輯、院線級調色、聲音設計，以及符合國際影展與發行標準的 DCP 與播出母帶。",
+        "about.pillar3Title": "國際發行",
+        "about.pillar3Desc": "量身訂造影展推廣、電影市場代理，以及全球戲院、串流平台與教育版權授權。",
+        "contact.lead": "如欲查詢國際電影發行、影展看片連結、合拍提案或商業影片委託承製，歡迎直接電郵或填寫表格聯絡我們。",
+        "contact.desk": "綜合及發行聯絡",
+        "contact.copy": "複製電郵",
+        "contact.copied": "已複製電郵地址",
+        "contact.studioLabel": "工作室地址",
+        "contact.studioLocation": "香港觀塘巧明街68號兆璣行2樓",
+        "contact.studioNote": "可承接香港、東亞、澳洲及歐洲各地區拍攝與合拍項目。",
+        "form.name": "姓名 *",
+        "form.email": "電郵地址 *",
+        "form.type": "查詢類別",
+        "form.project": "項目名稱",
+        "form.message": "查詢內容 *",
+        "form.submit": "發送查詢",
+        "form.routing": "將開啟電郵草稿寄至 info@reelluck.hk",
+        "form.success": "已為您準備寄往 info@reelluck.hk 的電郵草稿。",
+        "form.optProd": "電影製作",
+        "form.optPost": "後期製作",
+        "form.optSales": "國際發行",
+        "form.optComm": "商業影片及委託承製",
+        "form.optGeneral": "一般查詢",
+        "footer.company": "瑞映國際有限公司",
+        "footer.copy": "© 2026 瑞映國際有限公司 版權所有。",
+        "footer.guide": "如何替換影片與作品",
+        "modal.notes": "備註／入圍資料",
+        "modal.overview": "故事梗概／項目簡介",
+        "modal.inquire": "查詢此項目",
+        "modal.close": "關閉",
+        "guide.title": "如何替換影片與作品",
+        "guide.step1": "將您的 Showreel 影片命名為 <strong>video_1.mp4</strong>，並放在與 <strong>index.html</strong> 同一個資料夾內，開啟網頁即會自動全螢幕播放。",
+        "guide.step2": "如要新增或修改電影與商業影片資料，只需開啟 <strong>index.html</strong>，修改 <code>&lt;script&gt;</code> 區塊頂端的 <strong>SITE_DATA</strong> 即可。",
+        "guide.step3": "將 <code>posterUrl</code> / <code>stillUrl</code> 留空時會自動顯示內建的包豪斯視覺海報；填入 <code>./assets/...</code> 或 <code>https://...</code> 連結即可顯示真實劇照與海報。如需在彈窗輪播多張劇照，請使用 <code>gallery: [\"assets/...\", \"assets/...\"]</code>。",
+        "guide.step4": "如要更換<strong>關於我們</strong>橫幅、團隊成員肖像與工作現場照片，請將圖片放入 <code>assets/about/</code>，並於 <code>SITE_DATA.about</code> 及 <code>SITE_DATA.team</code> 填入路徑即可。",
+        "guide.copySnippet": "複製範本",
+        "guide.copiedSnippet": "已複製範本",
+        "guide.done": "知道了",
+        "carousel.prev": "上一張",
+        "carousel.next": "下一張",
+        "carousel.video": "影片",
+        creditKeys: {
+          director: "導演",
+          executiveProducer: "監製",
+          producer: "製片人",
+          production: "製作",
+          creativeConsultant: "藝術顧問",
+          afterEffect:"特效",
+          casting: "演員陣容",
+          editor: "剪接師",
+          post: "後期製作",
+          sales: "國際發行",
+          status: "進度",
+          format: "規格",
+          territories: "發行地區",
+          stage: "階段",
+          contact: "聯絡",
+          sound: "音效",
+          category: "分類",
+          deliverables: "交付內容",
+          language: "語言",
+          scope: "承製範圍",
+          unit: "執行團隊",
+          photographer: "攝影指導"
+        }
+      }
+    };
+
+    // =======================================================================
+    // STATE
+    // =======================================================================
+    let currentLang = localStorage.getItem('rl_lang') === 'zh' ? 'zh' : 'en';
+    let activeFilmFilters = { status: 'ALL', format: 'ALL', role: 'ALL' };
+    let activeCommCategory = 'ALL';
+    let activeVideoSrc = SITE_DATA.showreel.previewVideoUrl;
+    let isHeroVideoFailed = false;
+    let carouselSlides = [];
+    let carouselIndex = 0;
+    let carouselTouchStartX = 0;
+    let carouselTouchDeltaX = 0;
+    let photoLightboxIndex = 0;
+
+    const t = (key) => (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    const tVal = (obj) => (obj && typeof obj === 'object' ? (obj[currentLang] || obj.en || '') : (obj || ''));
+
+    // =======================================================================
+    // ART-DIRECTED BAUHAUS SVG GENERATORS (Zero Broken Images)
+    // =======================================================================
+    function makePosterDataURI(item) {
+      const p = item.palette || { bg: '#005BBB', accent: '#FFD700', shape: '#FFFFFF', dark: true };
+      const title = tVal(item.title).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const ink = (p.bg === '#FFD700') ? '#111111' : '#FFFFFF';
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" width="600" height="900">
+          <rect width="600" height="900" fill="${p.bg}"/>
+          <circle cx="430" cy="290" r="190" fill="${p.accent}" opacity="0.95"/>
+          <rect x="0" y="540" width="380" height="360" fill="${p.shape}" opacity="0.16"/>
+          <line x1="48" y1="70" x2="552" y2="70" stroke="${ink}" stroke-width="2" opacity="0.35"/>
+          <line x1="48" y1="830" x2="552" y2="830" stroke="${ink}" stroke-width="2" opacity="0.35"/>
+          <text x="48" y="690" font-family="Space Grotesk, Inter, Noto Sans TC, sans-serif" font-weight="700" font-size="46" fill="${ink}">${title.slice(0, 18)}</text>
+          <text x="48" y="750" font-family="Inter, Noto Sans TC, sans-serif" font-weight="500" font-size="22" letter-spacing="3" fill="${ink}" opacity="0.82">${item.year} · ${item.runtime}</text>
+          <text x="48" y="800" font-family="Inter, sans-serif" font-weight="600" font-size="16" letter-spacing="4" fill="${ink}" opacity="0.65">REEL LUCK</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function makeStillDataURI(item) {
+      const p = item.palette || { bg: '#111111', accent: '#FFD700', shape: '#005BBB', dark: true };
+      const title = tVal(item.title).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const ink = (p.bg === '#FFD700') ? '#111111' : '#FFFFFF';
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">
+          <rect width="1280" height="720" fill="${p.bg}"/>
+          <circle cx="960" cy="360" r="240" fill="${p.accent}" opacity="0.92"/>
+          <rect x="0" y="0" width="520" height="720" fill="${p.shape}" opacity="0.14"/>
+          <line x1="72" y1="68" x2="1208" y2="68" stroke="${ink}" stroke-width="2" opacity="0.25"/>
+          <line x1="72" y1="652" x2="1208" y2="652" stroke="${ink}" stroke-width="2" opacity="0.25"/>
+          <text x="72" y="545" font-family="Space Grotesk, Inter, Noto Sans TC, sans-serif" font-weight="700" font-size="56" fill="${ink}">${title.slice(0, 26)}</text>
+          <text x="72" y="608" font-family="Inter, sans-serif" font-weight="600" font-size="20" letter-spacing="4" fill="${ink}" opacity="0.7">${item.year} · ${item.runtime} · REEL LUCK</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function makeAboutBannerDataURI() {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1680 720" width="1680" height="720">
+          <rect width="1680" height="720" fill="#121212"/>
+          <rect x="0" y="0" width="640" height="720" fill="#181818"/>
+          <circle cx="1290" cy="360" r="260" fill="#005BBB" opacity="0.22"/>
+          <circle cx="1290" cy="360" r="140" fill="#FFD700" opacity="0.16"/>
+          <line x1="84" y1="68" x2="1596" y2="68" stroke="#FFFFFF" stroke-width="1.5" opacity="0.16"/>
+          <line x1="84" y1="652" x2="1596" y2="652" stroke="#FFFFFF" stroke-width="1.5" opacity="0.16"/>
+          <rect x="84" y="130" width="14" height="14" fill="#FFD700"/>
+          <rect x="112" y="130" width="14" height="14" fill="#E63946"/>
+          <rect x="140" y="130" width="14" height="14" fill="#005BBB"/>
+          <path d="M84 520 H220 M84 548 H340" stroke="#FFFFFF" stroke-width="2" opacity="0.18"/>
+          <text x="84" y="340" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="68" letter-spacing="2" fill="#FFFFFF" opacity="0.9">REEL LUCK</text>
+          <text x="84" y="405" font-family="Inter, sans-serif" font-weight="500" font-size="22" letter-spacing="6" fill="#FFFFFF" opacity="0.45">PRODUCTION · POST · SALES</text>
+          <text x="1596" y="144" text-anchor="end" font-family="Inter, sans-serif" font-weight="500" font-size="16" letter-spacing="4" fill="#FFFFFF" opacity="0.35">assets/about/studio-banner.jpg</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function makePortraitDataURI(member) {
+      const p = member.palette || { bg: '#005BBB', accent: '#FFD700', shape: '#FFFFFF' };
+      const initials = (member.initials || 'RL').replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 750" width="600" height="750">
+          <rect width="600" height="750" fill="${p.bg}"/>
+          <circle cx="300" cy="295" r="145" fill="${p.accent}" opacity="0.22"/>
+          <circle cx="480" cy="610" r="190" fill="${p.shape}" opacity="0.08"/>
+          <line x1="44" y1="54" x2="556" y2="54" stroke="#FFFFFF" stroke-width="1.5" opacity="0.25"/>
+          <line x1="44" y1="696" x2="556" y2="696" stroke="#FFFFFF" stroke-width="1.5" opacity="0.25"/>
+          <text x="300" y="330" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="120" letter-spacing="4" fill="#FFFFFF" opacity="0.92">${initials}</text>
+          <text x="300" y="655" text-anchor="middle" font-family="Inter, sans-serif" font-weight="500" font-size="15" letter-spacing="4" fill="#FFFFFF" opacity="0.45">REEL LUCK</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function makeMomentDataURI(photo) {
+      const p = photo.palette || { bg: '#141414', accent: '#FFD700', shape: '#FFFFFF' };
+      const caption = tVal(photo.caption).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+          <rect width="800" height="600" fill="${p.bg}"/>
+          <circle cx="620" cy="200" r="140" fill="${p.accent}" opacity="0.28"/>
+          <rect x="44" y="44" width="712" height="512" fill="none" stroke="#FFFFFF" stroke-width="1.5" opacity="0.18"/>
+          <path d="M44 104 V44 H104 M756 104 V44 H696 M44 496 V556 H104 M756 496 V556 H696" fill="none" stroke="#FFFFFF" stroke-width="2.5" opacity="0.45"/>
+          <text x="84" y="490" font-family="Inter, Noto Sans TC, sans-serif" font-weight="600" font-size="22" letter-spacing="2" fill="#FFFFFF" opacity="0.82">${caption.slice(0, 28)}</text>
+        </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // =======================================================================
+    // BILINGUAL SWITCHING
+    // =======================================================================
+    function setLanguage(lang) {
+      currentLang = lang === 'zh' ? 'zh' : 'en';
+      localStorage.setItem('rl_lang', currentLang);
+      document.documentElement.lang = currentLang === 'zh' ? 'zh-Hant' : 'en';
+      document.title = t('pageTitle');
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const value = t(key);
+        if (key.startsWith('guide.step')) {
+          el.innerHTML = value;
+        } else {
+          el.textContent = value;
+        }
+      });
+
+      const updatePair = (enSel, zhSel) => {
+        document.querySelectorAll(enSel).forEach(b => {
+          b.className = b.className.replace(/lang-btn-active|lang-btn-inactive/g, '').trim() + ' ' + (currentLang === 'en' ? 'lang-btn-active' : 'lang-btn-inactive');
+        });
+        document.querySelectorAll(zhSel).forEach(b => {
+          b.className = b.className.replace(/lang-btn-active|lang-btn-inactive/g, '').trim() + ' ' + (currentLang === 'zh' ? 'lang-btn-active' : 'lang-btn-inactive');
+        });
+      };
+      updatePair('.lang-btn-en', '.lang-btn-zh');
+
+      document.querySelectorAll('.lang-btn-en-ft').forEach(b => {
+        b.className = `lang-btn-en-ft px-2 py-0.5 rounded-full transition-colors ${currentLang === 'en' ? 'bg-white text-rlBlack' : 'text-neutral-400 hover:text-white'}`;
+      });
+      document.querySelectorAll('.lang-btn-zh-ft').forEach(b => {
+        b.className = `lang-btn-zh-ft px-2 py-0.5 rounded-full transition-colors ${currentLang === 'zh' ? 'bg-white text-rlBlack' : 'text-neutral-400 hover:text-white'}`;
+      });
+
+      syncHeroButtons();
+      renderFilms();
+      renderCommercials();
+      renderAbout();
+
+      // Update open photo lightbox caption if visible
+      if (!document.getElementById('photo-lightbox').classList.contains('hidden')) {
+        updatePhotoLightboxView();
+      }
+    }
+
+    // =======================================================================
+    // HERO VIDEO CONTROLS & FALLBACK
+    // =======================================================================
+    const heroVideo = document.getElementById('heroVideo');
+    const heroFallback = document.getElementById('heroFallback');
+    const loadLocalVideoBtn = document.getElementById('loadLocalVideoBtn');
+    const heroProgressFill = document.getElementById('heroProgressFill');
+    const localVideoInput = document.getElementById('localVideoInput');
+
+    function initHeroVideo() {
+      heroVideo.addEventListener('error', () => {
+        isHeroVideoFailed = true;
+        heroVideo.classList.add('hidden');
+        heroFallback.classList.remove('hidden');
+        loadLocalVideoBtn.classList.remove('hidden');
+      });
+
+      heroVideo.addEventListener('loadeddata', () => {
+        isHeroVideoFailed = false;
+        heroVideo.classList.remove('hidden');
+        heroFallback.classList.add('hidden');
+      });
+
+      heroVideo.addEventListener('timeupdate', () => {
+        if (heroVideo.duration && heroVideo.duration > 0) {
+          const pct = (heroVideo.currentTime / heroVideo.duration) * 100;
+          heroProgressFill.style.width = `${pct}%`;
+        }
+      });
+
+      localVideoInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const objectUrl = URL.createObjectURL(file);
+        activeVideoSrc = objectUrl;
+        heroVideo.src = objectUrl;
+        heroVideo.load();
+        heroVideo.play().catch(() => {});
+        isHeroVideoFailed = false;
+        heroVideo.classList.remove('hidden');
+        heroFallback.classList.add('hidden');
+        showToast(currentLang === 'zh' ? '已載入本機影片' : 'Local video loaded');
+      });
+    }
+
+    function triggerLocalVideoPicker() {
+      localVideoInput.click();
+    }
+
+    function syncHeroButtons() {
+      const muteBtn = document.getElementById('heroMuteBtn');
+      const playBtn = document.getElementById('heroPlayBtn');
+      if (muteBtn) muteBtn.textContent = heroVideo.muted ? t('hero.soundOff') : t('hero.soundOn');
+      if (playBtn) playBtn.textContent = heroVideo.paused ? t('hero.play') : t('hero.pause');
+    }
+
+    function toggleHeroAudio() {
+      heroVideo.muted = !heroVideo.muted;
+      syncHeroButtons();
+    }
+
+    function toggleHeroPlay() {
+      if (heroVideo.paused) {
+        heroVideo.play().catch(() => {});
+      } else {
+        heroVideo.pause();
+      }
+      syncHeroButtons();
+    }
+
+    // =======================================================================
+    // HEADER SCROLL & DROPDOWNS
+    // =======================================================================
+    function handleHeaderScroll() {
+      const header = document.getElementById('site-header');
+      const hero = document.getElementById('top');
+      const threshold = (hero ? hero.offsetHeight : 600) - 80;
+      if (window.scrollY > threshold) {
+        header.classList.remove('over-hero');
+        header.classList.add('scrolled');
+      } else {
+        header.classList.add('over-hero');
+        header.classList.remove('scrolled');
+      }
+    }
+
+    function toggleDesktopDropdown(id) {
+      const target = document.getElementById(id);
+      const isOpen = target.classList.contains('is-open');
+      closeAllDesktopDropdowns();
+      if (!isOpen) target.classList.add('is-open');
+    }
+
+    function closeAllDesktopDropdowns() {
+      document.querySelectorAll('.nav-dropdown').forEach(el => el.classList.remove('is-open'));
+    }
+
+    function toggleMobileSubmenu(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden');
+    }
+
+    // =======================================================================
+    // RENDER FILMS, COMMERCIALS & ABOUT
+    // =======================================================================
+    function mapStageLabel(status) {
+      return status === 'In Production' ? t('stage.inProd') : t('stage.completed');
+    }
+
+    function mapFormatLabel(format) {
+      if (format === 'Feature') return t('format.feature');
+      if (format === 'Short') return t('format.short');
+      if (format === 'Documentary') return t('format.documentary');
+      return format;
+    }
+
+    function mapRoleLabel(role) {
+      if (role === 'Production') return t('role.production');
+      if (role === 'Post-Production') return t('role.post');
+      if (role === 'International Sales') return t('role.sales');
+      return role;
+    }
+
+    function mapCommCategory(key) {
+      if (key === 'brand') return t('comm.brand');
+      if (key === 'corporate') return t('comm.corporate');
+      if (key === 'services') return t('comm.services');
+      return key;
+    }
+
+    function renderFilms() {
+      const grid = document.getElementById('films-grid');
+      const empty = document.getElementById('films-empty');
+      const countEl = document.getElementById('films-count-label');
+
+      const filtered = SITE_DATA.films.filter(f => {
+        const ms = activeFilmFilters.status === 'ALL' || f.status === activeFilmFilters.status;
+        const mf = activeFilmFilters.format === 'ALL' || f.format === activeFilmFilters.format;
+        const mr = activeFilmFilters.role === 'ALL' || f.roles.includes(activeFilmFilters.role);
+        return ms && mf && mr;
+      });
+
+      countEl.textContent = t('films.count').replace('{n}', filtered.length).replace('{total}', SITE_DATA.films.length);
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = filtered.map(film => {
+        const poster = film.posterUrl || makePosterDataURI(film);
+        const isInProd = film.status === 'In Production';
+        const hasSales = film.roles.includes('International Sales');
+
+        const statusBadge = isInProd
+          ? `<span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-rlRed text-white rounded-[2px]">${mapStageLabel(film.status)}</span>`
+          : `<span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-rlBlack text-white rounded-[2px]">${mapStageLabel(film.status)}</span>`;
+
+        const salesBadge = hasSales
+          ? `<span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider bg-rlBlue text-white rounded-[2px]">${t('role.sales')}</span>`
+          : '';
+
+        return `
+          <article onclick="openProjectModal('film','${film.id}')" class="media-card group cursor-pointer flex flex-col">
+            <div class="relative aspect-[2/3] w-full overflow-hidden rounded-lg bg-neutral-100 border border-neutral-200 mb-4">
+              <img src="${poster}" alt="${tVal(film.title)}" loading="lazy" class="media-zoom w-full h-full object-cover transition-transform duration-500 ease-out" />
+              <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">${statusBadge}${salesBadge}</div>
+              <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/35 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between">
+                <span class="text-xs font-semibold uppercase tracking-widest text-rlYellow">${t('card.view')} &rarr;</span>
+                <span class="text-xs text-white/90">${film.runtime}</span>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2 text-xs text-neutral-500">
+                <span class="font-medium uppercase tracking-wider">${mapFormatLabel(film.format)} · ${film.year}</span>
+                <span class="text-[11px] text-neutral-600 truncate">${film.roles.map(mapRoleLabel).join(' · ')}</span>
+              </div>
+              <h3 class="font-display text-xl font-bold text-rlBlack group-hover:text-rlBlue transition-colors">${tVal(film.title)}</h3>
+              <p class="text-sm text-neutral-600">${t('card.directedBy')} ${tVal(film.director)}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderCommercials() {
+      const grid = document.getElementById('commercials-grid');
+      const filtered = SITE_DATA.commercials.filter(c => activeCommCategory === 'ALL' || c.categoryKey === activeCommCategory);
+
+      grid.innerHTML = filtered.map(item => {
+        const still = item.stillUrl || (Array.isArray(item.gallery) && item.gallery.find(u => u && u.trim())) || makeStillDataURI(item);
+        const dotColor = item.categoryKey === 'corporate' ? 'bg-rlBlue' : item.categoryKey === 'services' ? 'bg-rlYellow' : 'bg-rlRed';
+
+        return `
+          <article onclick="openProjectModal('commercial','${item.id}')" class="media-card group cursor-pointer bg-white rounded-xl border border-neutral-200 overflow-hidden hover:border-rlBlack transition-colors flex flex-col">
+            <div class="relative aspect-video w-full overflow-hidden bg-rlDeep">
+              <img src="${still}" alt="${tVal(item.title)}" loading="lazy" class="media-zoom w-full h-full object-cover transition-transform duration-500 ease-out" />
+              <div class="absolute inset-0 bg-black/15 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                <div class="w-11 h-11 rounded-full bg-white/95 text-rlBlack flex items-center justify-center opacity-0 group-hover:opacity-100 scale-90 group-hover:scale-100 transition-all duration-300 shadow-lg">
+                  <svg class="w-4 h-4 fill-current ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+              </div>
+              <span class="absolute bottom-3 right-3 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider bg-black/80 text-white rounded">${item.runtime}</span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+              <div>
+                <div class="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-neutral-500 mb-1.5">
+                  <span class="w-2 h-2 rounded-full ${dotColor}"></span>
+                  <span>${mapCommCategory(item.categoryKey)}</span>
+                </div>
+                <p class="text-[11px] font-semibold uppercase tracking-widest text-neutral-400">${tVal(item.client)}</p>
+                <h3 class="font-display text-lg font-bold text-rlBlack group-hover:text-rlRed transition-colors mt-0.5">${tVal(item.title)}</h3>
+              </div>
+              <div class="pt-3 border-t border-neutral-100 flex items-center justify-between text-xs text-neutral-500">
+                <span>${tVal(item.director)}</span>
+                <span>${item.year}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAbout() {
+      const aboutData = SITE_DATA.about || {};
+      const teamData = Array.isArray(SITE_DATA.team) ? SITE_DATA.team : [];
+
+      // 1. Banner Photo
+      const bannerEl = document.getElementById('about-banner');
+      if (bannerEl) {
+        const bannerFallback = makeAboutBannerDataURI();
+        const bannerSrc = (aboutData.bannerUrl && aboutData.bannerUrl.trim()) ? aboutData.bannerUrl.trim() : bannerFallback;
+        const caption = tVal(aboutData.bannerCaption);
+
+        bannerEl.innerHTML = `
+          <img
+            src="${bannerSrc}"
+            alt="${caption || 'Reel Luck Studio'}"
+            class="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+          />
+          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/75 via-black/25 to-transparent"></div>
+          ${caption ? `<p class="absolute bottom-4 left-5 sm:bottom-6 sm:left-8 text-xs sm:text-sm font-medium tracking-wider uppercase text-white/90">${caption}</p>` : ''}
+        `;
+        const bannerImg = bannerEl.querySelector('img');
+        if (bannerImg && bannerSrc !== bannerFallback) {
+          bannerImg.onerror = () => {
+            bannerImg.onerror = null;
+            bannerImg.src = bannerFallback;
+          };
+        }
+      }
+
+      // 2. Team Profiles
+      const teamGrid = document.getElementById('about-team-grid');
+      if (teamGrid) {
+        teamGrid.innerHTML = teamData.map(member => {
+          const fallback = makePortraitDataURI(member);
+          const photoSrc = (member.photoUrl && member.photoUrl.trim()) ? member.photoUrl.trim() : fallback;
+          const posClass = member.photoPosition || 'object-top';
+          const accent = member.accentColor || '#005BBB';
+          const primaryName = tVal(member.name);
+          const altName = currentLang === 'en' ? (member.name && member.name.zh) : (member.name && member.name.en);
+          const showAltName = altName && altName !== primaryName;
+
+          return `
+            <article class="group grid grid-cols-1 md:grid-cols-12 gap-8 lg:gap-12 py-10 first:pt-2 border-t border-neutral-800/90 first:border-t-0 items-start">
+              <div class="md:col-span-4 lg:col-span-3">
+                <div class="aspect-[4/5] w-full max-w-[300px] overflow-hidden rounded-xl bg-neutral-900 border border-neutral-800">
+                  <img
+                    src="${photoSrc}"
+                    alt="${primaryName}"
+                    data-member-id="${member.id}"
+                    loading="lazy"
+                    class="w-full h-full object-cover ${posClass} transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                  />
+                </div>
+              </div>
+              <div class="md:col-span-8 lg:col-span-9 space-y-4">
+                <div>
+                  <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                    <h4 class="font-display text-2xl sm:text-3xl font-bold text-white tracking-tight">${primaryName}</h4>
+                    ${showAltName ? `<span class="text-base sm:text-lg font-medium text-neutral-500">${altName}</span>` : ''}
+                  </div>
+                  <p class="mt-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-neutral-300">
+                    <span class="w-2 h-2 rounded-full inline-block" style="background-color: ${accent};"></span>
+                    <span>${tVal(member.role)}</span>
+                  </p>
+                </div>
+                <p class="whitespace-pre-line text-sm sm:text-base text-neutral-300 leading-relaxed max-w-3xl">${tVal(member.bio)}</p>
+                ${member.email ? `
+                  <div class="pt-1">
+                    <a href="mailto:${member.email}" class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-neutral-400 hover:text-rlYellow transition-colors">
+                      <span>${member.email}</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </a>
+                  </div>
+                ` : ''}
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        teamGrid.querySelectorAll('img[data-member-id]').forEach(img => {
+          const member = teamData.find(m => m.id === img.dataset.memberId);
+          if (!member) return;
+          const fallback = makePortraitDataURI(member);
+          if (img.getAttribute('src') !== fallback) {
+            img.onerror = () => {
+              img.onerror = null;
+              img.src = fallback;
+            };
+          }
+        });
+      }
+
+      // 3. Behind the Scenes Photo Strip
+      const gallerySection = document.getElementById('about-gallery-section');
+      const galleryGrid = document.getElementById('about-gallery-grid');
+      const photos = Array.isArray(aboutData.photos) ? aboutData.photos : [];
+
+      if (gallerySection && galleryGrid) {
+        if (photos.length === 0) {
+          gallerySection.classList.add('hidden');
+          galleryGrid.innerHTML = '';
+        } else {
+          gallerySection.classList.remove('hidden');
+          galleryGrid.innerHTML = photos.map((photo, idx) => {
+            const fallback = makeMomentDataURI(photo);
+            const src = (photo.url && photo.url.trim()) ? photo.url.trim() : fallback;
+            const caption = tVal(photo.caption);
+            return `
+              <figure class="group cursor-pointer" onclick="openPhotoLightbox(${idx})">
+                <div class="aspect-[4/3] overflow-hidden rounded-xl border border-neutral-800 bg-neutral-900">
+                  <img
+                    src="${src}"
+                    alt="${caption}"
+                    data-photo-idx="${idx}"
+                    loading="lazy"
+                    class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
+                </div>
+                ${caption ? `<figcaption class="text-xs text-neutral-400 mt-2.5 group-hover:text-white transition-colors">${caption}</figcaption>` : ''}
+              </figure>
+            `;
+          }).join('');
+
+          galleryGrid.querySelectorAll('img[data-photo-idx]').forEach(img => {
+            const photo = photos[Number(img.dataset.photoIdx)];
+            if (!photo) return;
+            const fallback = makeMomentDataURI(photo);
+            if (img.getAttribute('src') !== fallback) {
+              img.onerror = () => {
+                img.onerror = null;
+                img.src = fallback;
+              };
+            }
+          });
+        }
+      }
+    }
+
+    // =======================================================================
+    // ABOUT PHOTO LIGHTBOX
+    // =======================================================================
+    function updatePhotoLightboxView() {
+      const photos = (SITE_DATA.about && Array.isArray(SITE_DATA.about.photos)) ? SITE_DATA.about.photos : [];
+      if (!photos.length) return;
+      const photo = photos[photoLightboxIndex];
+      const fallback = makeMomentDataURI(photo);
+      const src = (photo.url && photo.url.trim()) ? photo.url.trim() : fallback;
+      const img = document.getElementById('photo-lightbox-img');
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = fallback;
+      };
+      img.src = src;
+      img.alt = tVal(photo.caption);
+      document.getElementById('photo-lightbox-caption').textContent = tVal(photo.caption);
+      document.getElementById('photo-lightbox-counter').textContent = `${photoLightboxIndex + 1} / ${photos.length}`;
+
+      const prevBtn = document.getElementById('photo-lightbox-prev');
+      const nextBtn = document.getElementById('photo-lightbox-next');
+      if (photos.length > 1) {
+        prevBtn.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+      } else {
+        prevBtn.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+      }
+    }
+
+    function openPhotoLightbox(idx) {
+      const photos = (SITE_DATA.about && Array.isArray(SITE_DATA.about.photos)) ? SITE_DATA.about.photos : [];
+      if (!photos.length) return;
+      photoLightboxIndex = idx;
+      updatePhotoLightboxView();
+      document.getElementById('photo-lightbox').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePhotoLightbox() {
+      document.getElementById('photo-lightbox').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function prevPhotoLightbox() {
+      const photos = (SITE_DATA.about && Array.isArray(SITE_DATA.about.photos)) ? SITE_DATA.about.photos : [];
+      if (photos.length <= 1) return;
+      photoLightboxIndex = (photoLightboxIndex - 1 + photos.length) % photos.length;
+      updatePhotoLightboxView();
+    }
+
+    function nextPhotoLightbox() {
+      const photos = (SITE_DATA.about && Array.isArray(SITE_DATA.about.photos)) ? SITE_DATA.about.photos : [];
+      if (photos.length <= 1) return;
+      photoLightboxIndex = (photoLightboxIndex + 1) % photos.length;
+      updatePhotoLightboxView();
+    }
+
+    // =======================================================================
+    // FILTER HANDLERS
+    // =======================================================================
+    function updateGroupUI(selector, activeBtn) {
+      document.querySelectorAll(selector).forEach(el => {
+        el.classList.remove('bg-rlBlack', 'text-white', 'active');
+        el.classList.add('bg-white', 'text-rlBlack', 'border', 'border-neutral-200');
+      });
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-white', 'text-rlBlack', 'border', 'border-neutral-200');
+        activeBtn.classList.add('bg-rlBlack', 'text-white', 'active');
+      }
+    }
+
+    function setupFilters() {
+      document.querySelectorAll('.filter-btn-status').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilmFilters.status = btn.dataset.val;
+          updateGroupUI('.filter-btn-status', btn);
+          renderFilms();
+        });
+      });
+      document.querySelectorAll('.filter-btn-format').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilmFilters.format = btn.dataset.val;
+          updateGroupUI('.filter-btn-format', btn);
+          renderFilms();
+        });
+      });
+      document.querySelectorAll('.filter-btn-role').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeFilmFilters.role = btn.dataset.val;
+          updateGroupUI('.filter-btn-role', btn);
+          renderFilms();
+        });
+      });
+      document.querySelectorAll('.comm-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          activeCommCategory = tab.dataset.cat;
+          updateGroupUI('.comm-tab', tab);
+          renderCommercials();
+        });
+      });
+    }
+
+    function resetFilmFilters() {
+      activeFilmFilters = { status: 'ALL', format: 'ALL', role: 'ALL' };
+      updateGroupUI('.filter-btn-status', document.querySelector('.filter-btn-status[data-val="ALL"]'));
+      updateGroupUI('.filter-btn-format', document.querySelector('.filter-btn-format[data-val="ALL"]'));
+      updateGroupUI('.filter-btn-role', document.querySelector('.filter-btn-role[data-val="ALL"]'));
+      renderFilms();
+    }
+
+    function quickFilterFilms(status, format, role) {
+      activeFilmFilters = { status, format, role };
+      updateGroupUI('.filter-btn-status', document.querySelector(`.filter-btn-status[data-val="${status}"]`));
+      updateGroupUI('.filter-btn-format', document.querySelector(`.filter-btn-format[data-val="${format}"]`));
+      updateGroupUI('.filter-btn-role', document.querySelector(`.filter-btn-role[data-val="${role}"]`));
+      closeAllDesktopDropdowns();
+      renderFilms();
+      document.getElementById('films').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function quickFilterCommercials(categoryKey) {
+      activeCommCategory = categoryKey;
+      updateGroupUI('.comm-tab', document.querySelector(`.comm-tab[data-cat="${categoryKey}"]`));
+      closeAllDesktopDropdowns();
+      renderCommercials();
+      document.getElementById('commercials').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // =======================================================================
+    // CAROUSEL BUILDER & CONTROLS (Inside #detail-modal)
+    // =======================================================================
+    function isDirectVideoFile(url) {
+      return /\.(mp4|webm|mov)(\?.*)?$/i.test(url);
+    }
+
+    function buildMediaSlides(item) {
+      const slides = [];
+      const seenImages = new Set();
+      const imageUrls = [];
+
+      const trimmedStill = item.stillUrl && item.stillUrl.trim() ? item.stillUrl.trim() : '';
+      const galleryUrls = Array.isArray(item.gallery)
+        ? item.gallery.map(u => (typeof u === 'string' ? u.trim() : '')).filter(Boolean)
+        : [];
+
+      if (trimmedStill && !galleryUrls.includes(trimmedStill)) {
+        imageUrls.push(trimmedStill);
+        seenImages.add(trimmedStill);
+      }
+      galleryUrls.forEach(url => {
+        if (!seenImages.has(url)) {
+          seenImages.add(url);
+          imageUrls.push(url);
+        }
+      });
+
+      const firstPoster = imageUrls[0] || makeStillDataURI(item);
+      const trimmedVideo = item.videoEmbedUrl && item.videoEmbedUrl.trim() ? item.videoEmbedUrl.trim() : '';
+
+      if (trimmedVideo) {
+        slides.push({
+          type: 'video',
+          src: trimmedVideo,
+          poster: firstPoster,
+          alt: `${tVal(item.title)} — ${t('carousel.video')}`
+        });
+      }
+
+      imageUrls.forEach((url, idx) => {
+        slides.push({
+          type: 'image',
+          src: url,
+          alt: `${tVal(item.title)} — ${idx + 1}`
+        });
+      });
+
+      if (slides.length === 0) {
+        slides.push({
+          type: 'image',
+          src: makeStillDataURI(item),
+          alt: tVal(item.title)
+        });
+      }
+
+      return slides;
+    }
+
+    function renderVideoSlideContent(slide, isActive, slideIdx) {
+      if (isActive) {
+        if (isDirectVideoFile(slide.src)) {
+          return `<video src="${slide.src}" poster="${slide.poster}" class="w-full h-full object-contain bg-black" controls playsinline></video>`;
+        }
+        return `<iframe src="${slide.src}" class="w-full h-full bg-black" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+      }
+      return `
+        <button type="button" onclick="goToCarouselSlide(${slideIdx})" class="relative w-full h-full block bg-black group cursor-pointer" aria-label="${t('carousel.video')}">
+          <img src="${slide.poster}" alt="${slide.alt}" class="w-full h-full object-cover opacity-75 group-hover:opacity-90 transition-opacity" draggable="false" />
+          <span class="absolute inset-0 flex items-center justify-center">
+            <span class="w-14 h-14 rounded-full bg-black/70 border border-white/40 text-white flex items-center justify-center shadow-lg">
+              <svg class="w-6 h-6 fill-rlYellow ml-0.5" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            </span>
+          </span>
+        </button>`;
+    }
+
+    function renderCarousel() {
+      const mediaEl = document.getElementById('modal-media-container');
+      const thumbsEl = document.getElementById('modal-thumbnails');
+      const total = carouselSlides.length;
+
+      const slidesHtml = carouselSlides.map((slide, idx) => {
+        if (slide.type === 'video') {
+          return `<div class="carousel-slide w-full h-full shrink-0 relative bg-black" data-index="${idx}">${renderVideoSlideContent(slide, idx === carouselIndex, idx)}</div>`;
+        }
+        return `<div class="carousel-slide w-full h-full shrink-0 relative bg-black" data-index="${idx}"><img src="${slide.src}" alt="${slide.alt}" class="w-full h-full object-cover" draggable="false" /></div>`;
+      }).join('');
+
+      const controlsHtml = total > 1 ? `
+        <button type="button" onclick="prevCarouselSlide()" aria-label="${t('carousel.prev')}" class="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/55 hover:bg-black/85 border border-white/25 text-white backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button type="button" onclick="nextCarouselSlide()" aria-label="${t('carousel.next')}" class="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/55 hover:bg-black/85 border border-white/25 text-white backdrop-blur-xs flex items-center justify-center transition-all cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div id="carousel-counter" class="absolute top-3 right-3 z-20 bg-black/65 backdrop-blur-xs text-white text-[11px] font-semibold tracking-wider px-2.5 py-1 rounded-full border border-white/15">
+          ${carouselIndex + 1} / ${total}
+        </div>
+        <div id="carousel-dots" class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/45 backdrop-blur-xs">
+          ${carouselSlides.map((_, idx) => `
+            <button type="button" onclick="goToCarouselSlide(${idx})" aria-label="Slide ${idx + 1}" class="carousel-dot h-1.5 rounded-full transition-all duration-200 cursor-pointer ${idx === carouselIndex ? 'w-5 bg-rlYellow' : 'w-1.5 bg-white/55 hover:bg-white'}"></button>
+          `).join('')}
+        </div>
+      ` : '';
+
+      mediaEl.innerHTML = `
+        <div id="carousel-track" class="flex h-full transition-transform duration-300 ease-out" style="transform: translateX(-${carouselIndex * 100}%);">
+          ${slidesHtml}
+        </div>
+        ${controlsHtml}
+      `;
+
+      if (total > 1) {
+        thumbsEl.classList.remove('hidden');
+        thumbsEl.innerHTML = carouselSlides.map((slide, idx) => {
+          const thumbSrc = slide.type === 'video' ? slide.poster : slide.src;
+          const activeClass = idx === carouselIndex ? 'border-rlYellow opacity-100' : 'border-transparent opacity-55 hover:opacity-90';
+          const videoOverlay = slide.type === 'video'
+            ? `<span class="absolute inset-0 bg-black/35 flex items-center justify-center"><svg class="w-4 h-4 fill-rlYellow drop-shadow" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>`
+            : '';
+          return `
+            <button type="button" onclick="goToCarouselSlide(${idx})" title="${slide.type === 'video' ? t('carousel.video') : slide.alt}" class="carousel-thumb relative h-12 sm:h-14 aspect-video rounded overflow-hidden shrink-0 border-2 transition-all cursor-pointer ${activeClass}">
+              <img src="${thumbSrc}" alt="${slide.alt}" class="w-full h-full object-cover" draggable="false" />
+              ${videoOverlay}
+            </button>`;
+        }).join('');
+      } else {
+        thumbsEl.classList.add('hidden');
+        thumbsEl.innerHTML = '';
+      }
+    }
+
+    function updateCarouselPosition() {
+      const track = document.getElementById('carousel-track');
+      if (!track) return;
+      track.style.transform = `translateX(-${carouselIndex * 100}%)`;
+
+      const counter = document.getElementById('carousel-counter');
+      if (counter) counter.textContent = `${carouselIndex + 1} / ${carouselSlides.length}`;
+
+      document.querySelectorAll('.carousel-dot').forEach((dot, idx) => {
+        dot.className = `carousel-dot h-1.5 rounded-full transition-all duration-200 cursor-pointer ${idx === carouselIndex ? 'w-5 bg-rlYellow' : 'w-1.5 bg-white/55 hover:bg-white'}`;
+      });
+
+      document.querySelectorAll('.carousel-thumb').forEach((thumb, idx) => {
+        const isActive = idx === carouselIndex;
+        thumb.classList.toggle('border-rlYellow', isActive);
+        thumb.classList.toggle('opacity-100', isActive);
+        thumb.classList.toggle('border-transparent', !isActive);
+        thumb.classList.toggle('opacity-55', !isActive);
+        if (isActive) {
+          thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+      });
+
+      carouselSlides.forEach((slide, idx) => {
+        if (slide.type === 'video') {
+          const slideEl = document.querySelector(`.carousel-slide[data-index="${idx}"]`);
+          if (slideEl) {
+            slideEl.innerHTML = renderVideoSlideContent(slide, idx === carouselIndex, idx);
+          }
+        }
+      });
+    }
+
+    function goToCarouselSlide(index) {
+      if (carouselSlides.length <= 1) return;
+      carouselIndex = (index + carouselSlides.length) % carouselSlides.length;
+      updateCarouselPosition();
+    }
+
+    function prevCarouselSlide() {
+      goToCarouselSlide(carouselIndex - 1);
+    }
+
+    function nextCarouselSlide() {
+      goToCarouselSlide(carouselIndex + 1);
+    }
+
+    function initCarouselSwipe() {
+      const mediaEl = document.getElementById('modal-media-container');
+      if (!mediaEl) return;
+      mediaEl.addEventListener('touchstart', (e) => {
+        if (carouselSlides.length <= 1 || !e.touches.length) return;
+        carouselTouchStartX = e.touches[0].clientX;
+        carouselTouchDeltaX = 0;
+      }, { passive: true });
+      mediaEl.addEventListener('touchmove', (e) => {
+        if (carouselSlides.length <= 1 || !e.touches.length) return;
+        carouselTouchDeltaX = e.touches[0].clientX - carouselTouchStartX;
+      }, { passive: true });
+      mediaEl.addEventListener('touchend', () => {
+        if (carouselSlides.length <= 1) return;
+        if (Math.abs(carouselTouchDeltaX) >= 45) {
+          if (carouselTouchDeltaX < 0) nextCarouselSlide();
+          else prevCarouselSlide();
+        }
+        carouselTouchDeltaX = 0;
+      }, { passive: true });
+    }
+
+    // =======================================================================
+    // MODALS (Project Detail, Showreel Lightbox, Guide)
+    // =======================================================================
+    function openProjectModal(type, id) {
+      const item = type === 'film'
+        ? SITE_DATA.films.find(f => f.id === id)
+        : SITE_DATA.commercials.find(c => c.id === id);
+      if (!item) return;
+
+      const badgesEl = document.getElementById('modal-badges');
+      const laurelsBox = document.getElementById('modal-laurels-box');
+
+      if (type === 'film') {
+        const statusClass = item.status === 'In Production' ? 'bg-rlRed text-white' : 'bg-rlBlack text-white';
+        badgesEl.innerHTML = `
+          <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded ${statusClass}">${mapStageLabel(item.status)}</span>
+          <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded bg-neutral-200 text-rlBlack">${mapFormatLabel(item.format)}</span>
+          ${item.roles.map(r => `<span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded bg-rlBlue/10 text-rlBlue">${mapRoleLabel(r)}</span>`).join('')}
+        `;
+        document.getElementById('modal-subtitle').textContent = `${t('card.directedBy')} ${tVal(item.director)}`;
+      } else {
+        badgesEl.innerHTML = `
+          <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded bg-rlRed text-white">${mapCommCategory(item.categoryKey)}</span>
+          <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded bg-neutral-200 text-rlBlack">${tVal(item.client)}</span>
+        `;
+        document.getElementById('modal-subtitle').textContent = tVal(item.director);
+      }
+
+      carouselSlides = buildMediaSlides(item);
+      carouselIndex = 0;
+      renderCarousel();
+
+      document.getElementById('modal-title').textContent = tVal(item.title);
+      document.getElementById('modal-year-runtime').textContent = `${item.year} · ${item.runtime}`;
+
+      const laurelsText = tVal(item.laurels).trim();
+      if (laurelsText) {
+        laurelsBox.classList.remove('hidden');
+        document.getElementById('modal-laurels').textContent = laurelsText;
+      } else {
+        laurelsBox.classList.add('hidden');
+      }
+
+      document.getElementById('modal-synopsis').textContent = tVal(item.synopsis);
+
+      const creditLabels = I18N[currentLang].creditKeys;
+      document.getElementById('modal-credits-grid').innerHTML = Object.entries(item.credits).map(([k, v]) => `
+        <div>
+          <span class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400">${creditLabels[k] || k}</span>
+          <span class="text-rlBlack font-medium">${tVal(v)}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('modal-inquire-btn').onclick = () => {
+        closeDetailModal();
+        document.getElementById('inquiry-subject').value = tVal(item.title);
+        document.getElementById('inquiry-topic').value = type === 'film' ? 'International Sales' : 'Commercials & Production Services';
+        document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+      };
+
+      document.getElementById('detail-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetailModal() {
+      document.getElementById('modal-media-container').innerHTML = '';
+      const thumbsEl = document.getElementById('modal-thumbnails');
+      thumbsEl.innerHTML = '';
+      thumbsEl.classList.add('hidden');
+      carouselSlides = [];
+      carouselIndex = 0;
+      document.getElementById('detail-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function openShowreelModal() {
+      heroVideo.pause();
+      syncHeroButtons();
+      const slot = document.getElementById('showreel-player-slot');
+      if (SITE_DATA.showreel.fullEmbedUrl) {
+        slot.innerHTML = `<iframe src="${SITE_DATA.showreel.fullEmbedUrl}" class="w-full h-full max-w-6xl max-h-[85vh]" frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>`;
+      } else {
+        slot.innerHTML = `<video id="lightboxVideo" src="${activeVideoSrc}" class="w-full h-full max-w-6xl max-h-[88vh] object-contain" controls autoplay playsinline></video>`;
+      }
+      document.getElementById('showreel-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeShowreelModal() {
+      document.getElementById('showreel-player-slot').innerHTML = '';
+      document.getElementById('showreel-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+      if (!isHeroVideoFailed) {
+        heroVideo.play().catch(() => {});
+        syncHeroButtons();
+      }
+    }
+
+    function openGuideModal() {
+      document.getElementById('guide-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guide-modal').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    // =======================================================================
+    // UTILITIES: COPY, TOAST, FORM, MOBILE MENU
+    // =======================================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function copyText(text) {
+      const tmp = document.createElement('textarea');
+      tmp.value = text;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand('copy');
+      document.body.removeChild(tmp);
+    }
+
+    function copyEmail() {
+      copyText('info@reelluck.hk');
+      showToast(t('contact.copied'));
+    }
+
+    function copySnippet() {
+      const txt = document.getElementById('guide-snippet').textContent;
+      copyText(txt);
+      showToast(t('guide.copiedSnippet'));
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('sender-name').value;
+      const email = document.getElementById('sender-email').value;
+      const topic = document.getElementById('inquiry-topic').value;
+      const project = document.getElementById('inquiry-subject').value;
+      const message = document.getElementById('inquiry-message').value;
+
+      const subject = encodeURIComponent(`[Reel Luck] ${topic}${project ? ' — ' + project : ''}`);
+      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nInquiry Type: ${topic}\nProject: ${project || 'N/A'}\n\n${message}`);
+      document.getElementById('form-success').classList.remove('hidden');
+      window.location.href = `mailto:info@reelluck.hk?subject=${subject}&body=${body}`;
+    }
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const iconOpen = document.getElementById('menu-icon-open');
+    const iconClose = document.getElementById('menu-icon-close');
+
+    mobileMenuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.contains('hidden');
+      mobileMenu.classList.toggle('hidden');
+      iconOpen.classList.toggle('hidden', !isHidden);
+      iconClose.classList.toggle('hidden', isHidden);
+    });
+
+    function closeMobileMenu() {
+      mobileMenu.classList.add('hidden');
+      iconOpen.classList.remove('hidden');
+      iconClose.classList.add('hidden');
+    }
+
+    // Global dismissal handlers
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.nav-dropdown')) {
+        closeAllDesktopDropdowns();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const photoOpen = !document.getElementById('photo-lightbox').classList.contains('hidden');
+      if (photoOpen) {
+        if (e.key === 'ArrowLeft') {
+          prevPhotoLightbox();
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          nextPhotoLightbox();
+          return;
+        }
+        if (e.key === 'Escape') {
+          closePhotoLightbox();
+          return;
+        }
+      }
+
+      const detailOpen = !document.getElementById('detail-modal').classList.contains('hidden');
+      if (detailOpen && carouselSlides.length > 1) {
+        if (e.key === 'ArrowLeft') {
+          prevCarouselSlide();
+          return;
+        }
+        if (e.key === 'ArrowRight') {
+          nextCarouselSlide();
+          return;
+        }
+      }
+      if (e.key === 'Escape') {
+        closeAllDesktopDropdowns();
+        closeDetailModal();
+        closeShowreelModal();
+        closePhotoLightbox();
+        closeGuideModal();
+      }
+    });
+
+    ['detail-modal', 'showreel-modal', 'photo-lightbox', 'guide-modal'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('click', (e) => {
+        if (e.target === el) {
+          if (id === 'detail-modal') closeDetailModal();
+          if (id === 'showreel-modal') closeShowreelModal();
+          if (id === 'photo-lightbox') closePhotoLightbox();
+          if (id === 'guide-modal') closeGuideModal();
+        }
+      });
+    });
+
+    window.addEventListener('scroll', handleHeaderScroll, { passive: true });
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      initHeroVideo();
+      initCarouselSwipe();
+      handleHeaderScroll();
+      setupFilters();
+      setLanguage(currentLang);
+    });
+  </script>
+</body>
+</html>
