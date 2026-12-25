@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="zh-Hant" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -249,6 +249,32 @@
           </div>
         </div>
 
+        <!-- Our Services Dropdown -->
+        <div class="relative nav-dropdown" id="dd-services">
+          <button type="button" onclick="toggleDesktopDropdown('dd-services')" class="nav-text text-sm font-medium tracking-wide uppercase transition-colors py-2 inline-flex items-center gap-1.5 focus:outline-none">
+            <span data-i18n="nav.services">Our Services</span>
+            <svg class="nav-chevron w-3.5 h-3.5 opacity-75 transition-transform duration-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </button>
+          <div class="nav-dropdown-menu absolute left-0 top-full pt-2 w-64 z-50">
+            <div class="bg-white border border-neutral-200 shadow-2xl rounded-xl p-2 space-y-0.5">
+              <button onclick="quickFilterServices('ALL')" class="w-full text-left px-3 py-2.5 text-xs font-semibold uppercase tracking-wider text-rlBlack hover:bg-neutral-100 rounded-lg flex items-center justify-between transition-colors">
+                <span data-i18n="services.all">All Services</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rlBlack"></span>
+              </button>
+              <button onclick="quickFilterServices('commercial')" class="w-full text-left px-3 py-2.5 text-xs font-medium uppercase tracking-wider text-rlBlack hover:bg-neutral-100 rounded-lg flex items-center justify-between transition-colors">
+                <span data-i18n="services.commercial">Commercial Production</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rlRed"></span>
+              </button>
+              <button onclick="quickFilterServices('film')" class="w-full text-left px-3 py-2.5 text-xs font-medium uppercase tracking-wider text-rlBlack hover:bg-neutral-100 rounded-lg flex items-center justify-between transition-colors">
+                <span data-i18n="services.film">Film Development</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-rlBlue"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <a href="#about" class="nav-text text-sm font-medium tracking-wide uppercase transition-colors py-2" data-i18n="nav.about">About</a>
         <a href="#contact" class="px-5 py-2.5 text-xs font-semibold tracking-widest uppercase bg-rlBlue text-white hover:bg-rlRed transition-colors rounded-md" data-i18n="nav.contact">Contact</a>
 
@@ -305,6 +331,19 @@
           <button onclick="quickFilterCommercials('brand'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-700 py-1.5" data-i18n="comm.brand">Commercials &amp; Brand Films</button>
           <button onclick="quickFilterCommercials('corporate'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-700 py-1.5" data-i18n="comm.corporate">Corporate &amp; Institutional</button>
           <button onclick="quickFilterCommercials('services'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-700 py-1.5" data-i18n="comm.services">Other</button>
+        </div>
+      </div>
+
+      <!-- Our Services Accordion -->
+      <div>
+        <button type="button" onclick="toggleMobileSubmenu('mobile-services-sub')" class="w-full flex items-center justify-between text-base font-semibold uppercase tracking-wider text-rlBlack py-1">
+          <span data-i18n="nav.services">Our Services</span>
+          <svg class="w-4 h-4 text-neutral-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div id="mobile-services-sub" class="hidden pl-4 pt-2 space-y-2 border-l-2 border-rlYellow mt-1.5">
+          <button onclick="quickFilterServices('ALL'); closeMobileMenu();" class="block w-full text-left text-xs font-semibold uppercase tracking-wider text-rlBlack py-1.5" data-i18n="services.all">All Services</button>
+          <button onclick="quickFilterServices('commercial'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-700 py-1.5" data-i18n="services.commercial">Commercial Production</button>
+          <button onclick="quickFilterServices('film'); closeMobileMenu();" class="block w-full text-left text-xs font-medium uppercase tracking-wider text-neutral-700 py-1.5" data-i18n="services.film">Film Development</button>
         </div>
       </div>
 
@@ -391,9 +430,12 @@
   <section id="films" class="py-20 sm:py-28 bg-white">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
       <!-- Clean Section Header -->
-      <div class="flex items-center gap-3 mb-10">
-        <span class="w-3 h-3 bg-rlBlue inline-block rounded-[2px]"></span>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-rlBlack" data-i18n="nav.films">Films</h2>
+      <div class="mb-10">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 bg-rlBlue inline-block rounded-[2px]"></span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-rlBlack" data-i18n="nav.films">Films</h2>
+        </div>
+        <p id="slogan-films" class="mt-2.5 pl-6 text-sm sm:text-base text-neutral-500 font-normal tracking-wide" data-i18n="slogan.films">Independent narratives, co-productions, and festival-bound cinema.</p>
       </div>
 
       <!-- Multi-Dimensional Filter Console -->
@@ -455,9 +497,12 @@
   <section id="commercials" class="py-20 sm:py-28 border-t border-neutral-200 bg-neutral-50/70">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
       <!-- Clean Section Header -->
-      <div class="flex items-center gap-3 mb-10">
-        <span class="w-3 h-3 bg-rlRed inline-block rounded-[2px]"></span>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-rlBlack" data-i18n="nav.commercials">Commercials</h2>
+      <div class="mb-10">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 bg-rlRed inline-block rounded-[2px]"></span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-rlBlack" data-i18n="nav.commercials">Commercials</h2>
+        </div>
+        <p id="slogan-commercials" class="mt-2.5 pl-6 text-sm sm:text-base text-neutral-500 font-normal tracking-wide" data-i18n="slogan.commercials">Editorial precision for brands, institutions, and cultural commissions.</p>
       </div>
 
       <!-- Category Tabs -->
@@ -474,7 +519,33 @@
   </section>
 
   <!-- =====================================================================
-       ABOUT SECTION (Editorial Layout w/ Banner, Team Profiles & Photo Strip)
+       OUR SERVICES SECTION
+       ===================================================================== -->
+  <section id="services" class="py-20 sm:py-28 border-t border-neutral-200 bg-white">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+      <!-- Section Header -->
+      <div class="mb-10">
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 bg-rlYellow inline-block rounded-[2px]"></span>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-rlBlack" data-i18n="nav.services">Our Services</h2>
+        </div>
+        <p id="slogan-services" class="mt-2.5 pl-6 text-sm sm:text-base text-neutral-500 font-normal tracking-wide" data-i18n="slogan.services">End-to-end production, finishing, packaging, and global representation.</p>
+      </div>
+
+      <!-- Category Tabs -->
+      <div id="services-tabs" class="flex flex-wrap gap-2 mb-12">
+        <button data-cat="ALL" class="service-tab active px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-md bg-rlBlack text-white transition-colors" data-i18n="services.all">All Services</button>
+        <button data-cat="commercial" class="service-tab px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlRed transition-colors" data-i18n="services.commercial">Commercial Production</button>
+        <button data-cat="film" class="service-tab px-4 py-2.5 text-xs font-semibold uppercase tracking-wider rounded-md bg-white border border-neutral-200 text-rlBlack hover:border-rlBlue transition-colors" data-i18n="services.film">Film Development</button>
+      </div>
+
+      <!-- Services Grid (3–5 items rendered dynamically from SITE_DATA.services) -->
+      <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       ABOUT SECTION (Text Intro + Team Profiles + Behind the Scenes)
        ===================================================================== -->
   <section id="about" class="py-24 sm:py-32 bg-rlDeep text-white">
     <div class="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
@@ -484,13 +555,10 @@
           <span class="w-3 h-3 bg-rlYellow inline-block rounded-[2px]"></span>
           <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight" data-i18n="nav.about">About</h2>
         </div>
-        <p class="mt-3 text-xs font-semibold uppercase tracking-widest text-neutral-400" data-i18n="about.entity">Reel Luck Limited · Hong Kong</p>
+        <p class="mt-3 text-xs font-semibold uppercase tracking-widest text-neutral-400" data-i18n="about.entity">Reel Luck · Hong Kong</p>
       </div>
 
-      <!-- 2. Full-Width Studio / Banner Photo -->
-      <div id="about-banner" class="aspect-[16/9] sm:aspect-[21/9] w-full rounded-2xl overflow-hidden border border-neutral-800 bg-neutral-900 relative group mb-14 sm:mb-16"></div>
-
-      <!-- 3. Editorial Company Story (2-Column Split) -->
+      <!-- 2. Editorial Company Story (2-Column Split) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 pb-16">
         <div class="lg:col-span-5">
           <h3 class="font-display text-2xl sm:text-3xl lg:text-4xl font-bold leading-tight tracking-tight text-white" data-i18n="about.tagline">
@@ -500,7 +568,7 @@
 
         <div class="lg:col-span-7 space-y-5 text-neutral-300 text-base sm:text-lg leading-relaxed">
           <p data-i18n="about.p1">
-            Based in Hong Kong, Reel Luck Limited operates at the intersection of independent cinema and contemporary commercial filmmaking. We collaborate with emerging and established directors to develop, produce, and distribute distinctive stories across borders.
+            Based in Hong Kong, Reel Luck operates at the intersection of independent cinema and contemporary commercial filmmaking. We collaborate with emerging and established directors to develop, produce, and distribute distinctive stories across borders.
           </p>
           <p data-i18n="about.p2">
             From international co-productions and post-production to global festival &amp; sales strategies and turnkey brand campaigns, we bring cinematic craft and agile execution to every frame.
@@ -508,34 +576,7 @@
         </div>
       </div>
 
-      <!-- 4. Three Core Pillars (Sleek 3-Column Hairline Strip) -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pt-12 pb-20 border-t border-neutral-800">
-        <div>
-          <div class="w-10 h-1 bg-rlBlue rounded-full mb-5"></div>
-          <h3 class="font-display text-lg font-bold text-white mb-2.5" data-i18n="about.pillar1Title">Production &amp; Co-Production</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed" data-i18n="about.pillar1Desc">
-            Script development, financing structure, physical production in Hong Kong, Asia, Australia &amp; Europe, and full line-production support for international filmmakers and agencies.
-          </p>
-        </div>
-
-        <div>
-          <div class="w-10 h-1 bg-rlRed rounded-full mb-5"></div>
-          <h3 class="font-display text-lg font-bold text-white mb-2.5" data-i18n="about.pillar2Title">Post-Production</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed" data-i18n="about.pillar2Desc">
-            Creative editorial, theatrical color grading, sound design, and DCP / international broadcast deliverables engineered to festival and distributor standards.
-          </p>
-        </div>
-
-        <div>
-          <div class="w-10 h-1 bg-rlYellow rounded-full mb-5"></div>
-          <h3 class="font-display text-lg font-bold text-white mb-2.5" data-i18n="about.pillar3Title">International Sales</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed" data-i18n="about.pillar3Desc">
-            Bespoke festival positioning, market representation, and worldwide theatrical, streaming, and educational licensing for curated independent films.
-          </p>
-        </div>
-      </div>
-
-      <!-- 5. People / Founders Editorial Profiles -->
+      <!-- 3. People / Founders Editorial Profiles -->
       <div class="pt-16 border-t border-neutral-800">
         <div class="flex items-center gap-3 mb-10">
           <span class="w-2.5 h-2.5 bg-rlBlue inline-block rounded-[2px]"></span>
@@ -544,14 +585,6 @@
         <div id="about-team-grid"></div>
       </div>
 
-      <!-- 6. Behind the Scenes Photo Strip -->
-      <div id="about-gallery-section" class="pt-20 mt-16 border-t border-neutral-800">
-        <div class="flex items-center gap-3 mb-10">
-          <span class="w-2.5 h-2.5 bg-rlRed inline-block rounded-[2px]"></span>
-          <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-tight text-white" data-i18n="about.galleryTitle">Behind the Scenes</h3>
-        </div>
-        <div id="about-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-6"></div>
-      </div>
     </div>
   </section>
 
@@ -563,9 +596,12 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
         <div class="lg:col-span-5 space-y-8">
           <div>
-            <div class="flex items-center gap-3 mb-4">
-              <span class="w-3 h-3 bg-rlBlue inline-block rounded-[2px]"></span>
-              <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-rlBlack" data-i18n="nav.contact">Contact</h2>
+            <div class="mb-4">
+              <div class="flex items-center gap-3">
+                <span class="w-3 h-3 bg-rlBlue inline-block rounded-[2px]"></span>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold tracking-tight text-rlBlack" data-i18n="nav.contact">Contact</h2>
+              </div>
+              <p id="slogan-contact" class="mt-2.5 pl-6 text-sm sm:text-base text-neutral-500 font-normal tracking-wide" data-i18n="slogan.contact">Direct lines for sales, screeners, co-productions, and shoots.</p>
             </div>
             <p class="text-sm sm:text-base text-neutral-600 leading-relaxed" data-i18n="contact.lead">
               For international film sales, festival screener requests, co-production proposals, or commercial production inquiries, contact us directly or send a message.
@@ -668,6 +704,7 @@
       <div class="flex flex-wrap items-center gap-5 text-xs text-neutral-400">
         <a href="#films" class="hover:text-white transition-colors" data-i18n="nav.films">Films</a>
         <a href="#commercials" class="hover:text-white transition-colors" data-i18n="nav.commercials">Commercials</a>
+        <a href="#services" class="hover:text-white transition-colors" data-i18n="nav.services">Our Services</a>
         <a href="#about" class="hover:text-white transition-colors" data-i18n="nav.about">About</a>
         <a href="mailto:info@reelluck.hk" class="hover:text-rlYellow transition-colors">info@reelluck.hk</a>
         <div class="flex items-center rounded-full border border-neutral-700 p-0.5 text-[10px] font-semibold">
@@ -855,19 +892,119 @@
           en: "",
           zh: ""
         },
-        photos: [
-          {
-            url: "assets/Photo/moment-1.jpg", // e.g. "assets/about/moment-1.jpg"
-            caption: { en: "On Set · Principal Photography", zh: "拍攝現場" },
-            palette: { bg: "#005BBB", accent: "#FFD700", shape: "#FFFFFF" }
-          },
-          {
-            url: "assets/Photo/festival-2.jpg", // e.g. "assets/about/moment-3.jpg"
-            caption: { en: "International Festivals & Markets", zh: "國際影展與電影市場" },
-            palette: { bg: "#E63946", accent: "#FFD700", shape: "#111111" }
-          }
-        ]
+        photos: []
       },
+
+      services: [
+        {
+          id: "svc-1",
+          categoryKey: "commercial",
+          accent: "#E63946",
+          year: "Turnkey",
+          runtime: "HK · Asia",
+          subtitle: { en: "Commercial Production", zh: "商業製作" },
+          stillUrl: "assets/Photo/moment-1.jpg",
+          gallery: ["assets/Photo/moment-1.jpg"],
+          videoEmbedUrl: "",
+          palette: { bg: "#E63946", accent: "#FFD700", shape: "#FFFFFF", dark: true },
+          title: { en: "Brand Film & Commercial Production", zh: "品牌形象與商業廣告製作" },
+          desc: {
+            en: "Concept development, directing, cinematography, and full turnkey production for luxury, lifestyle, cultural, and corporate clients across Hong Kong and Asia.",
+            zh: "提供概念策劃、導演執行、攝影統籌及一條龍商業拍攝製作，服務香港與亞洲各地的品牌、文化及企業客戶。"
+          },
+          notes: {
+            en: "Tailored creative treatments, location scouting, casting, crew management, and multi-format campaign delivery.",
+            zh: "涵蓋創意提案、勘景統籌、選角、拍攝團隊調度及多規格廣告素材交付。"
+          },
+          credits: {
+            scope: { en: "Creative Direction, Cinematography, Line Production", zh: "創意執導、攝影統籌、現場製片" },
+            deliverables: { en: "Hero Brand Film, Cutdowns, Vertical Social Edits", zh: "主形象片、多版本剪輯、直式社群素材" },
+            coverage: { en: "Hong Kong, Mainland China, Japan, Europe", zh: "香港、內地、日本、歐洲" },
+            contact: { en: "info@reelluck.hk", zh: "info@reelluck.hk" }
+          }
+        },
+        {
+          id: "svc-2",
+          categoryKey: "commercial",
+          accent: "#E63946",
+          year: "Finishing",
+          runtime: "2K/4K · DCP",
+          subtitle: { en: "Commercial Production", zh: "商業製作" },
+          stillUrl: "",
+          gallery: [],
+          videoEmbedUrl: "",
+          palette: { bg: "#111111", accent: "#FFD700", shape: "#E63946", dark: true },
+          title: { en: "Post-Production & Finishing", zh: "後期製作與院線級完成" },
+          desc: {
+            en: "Editorial, color grading, sound design, bilingual subtitling, and multi-platform broadcast or DCP deliverables engineered to cinema standards.",
+            zh: "涵蓋創意剪輯、調色、聲音設計、雙語字幕，以及符合國際影展與多平台播放規格的 DCP 及播出母帶。"
+          },
+          notes: {
+            en: "Supports narrative rough-cuts, festival mastering, theatrical DI/color workflows, and archival restoration.",
+            zh: "支援劇情與紀錄片剪輯、影展母帶製作、院線調色流程及影像修復。"
+          },
+          credits: {
+            scope: { en: "Editorial, Color Grading, Sound Mix, Subtitling", zh: "剪輯、調色、混音、雙語字幕" },
+            deliverables: { en: "2K/4K DCP, ProRes Masters, M&E Stems", zh: "2K/4K DCP、ProRes 母帶、分軌音檔" },
+            coverage: { en: "Kwun Tong Studio, Remote Review", zh: "觀塘工作室、雲端審片" },
+            contact: { en: "info@reelluck.hk", zh: "info@reelluck.hk" }
+          }
+        },
+        {
+          id: "svc-3",
+          categoryKey: "film",
+          accent: "#005BBB",
+          year: "Co-Prod",
+          runtime: "Feature · Doc",
+          subtitle: { en: "Film Development", zh: "電影開發" },
+          stillUrl: "",
+          gallery: [],
+          videoEmbedUrl: "",
+          palette: { bg: "#005BBB", accent: "#FFD700", shape: "#FFFFFF", dark: true },
+          title: { en: "Script Development & Co-Production", zh: "劇本開發與國際合拍" },
+          desc: {
+            en: "Story consultation, financing structure, cross-border co-production packaging, and local line-production support for independent features and documentaries.",
+            zh: "為獨立劇情長片與紀錄片提供劇本顧問、融資架構規劃、跨境合拍整合及香港本地製片統籌支援。"
+          },
+          notes: {
+            en: "Experienced in multilingual packaging, pitch decks, fund applications, and co-producer alignment.",
+            zh: "具備多語言企劃包裝、提案簡報、資金申請及跨國聯合監製對接經驗。"
+          },
+          credits: {
+            scope: { en: "Script Notes, Packaging, Co-Production Structuring", zh: "劇本顧問、企劃包裝、合拍架構" },
+            deliverables: { en: "Pitch Deck, Budget & Schedule, Co-Prod Deal Memo", zh: "提案書、預算與拍期表、合拍架構" },
+            coverage: { en: "Hong Kong, Europe, Australia, Asia", zh: "香港、歐洲、澳洲、亞洲" },
+            contact: { en: "info@reelluck.hk", zh: "info@reelluck.hk" }
+          }
+        },
+        {
+          id: "svc-4",
+          categoryKey: "film",
+          accent: "#FFD700",
+          year: "Global",
+          runtime: "Festivals · Sales",
+          subtitle: { en: "Film Development", zh: "電影開發" },
+          stillUrl: "assets/Photo/festival-2.jpg",
+          gallery: ["assets/Photo/festival-2.jpg"],
+          videoEmbedUrl: "",
+          palette: { bg: "#FFD700", accent: "#005BBB", shape: "#111111", dark: false },
+          title: { en: "Festival Strategy & International Sales", zh: "影展策略與國際發行" },
+          desc: {
+            en: "Bespoke festival positioning, market representation, and worldwide theatrical, streaming, and educational licensing for curated independent cinema.",
+            zh: "量身訂造國際影展投遞策略、電影市場代理，以及全球戲院、串流平台與教育機構版權授權。"
+          },
+          notes: {
+            en: "Includes screener curation, press kit coordination, market screenings, and multi-territory licensing.",
+            zh: "涵蓋看片連結管理、媒體資料統籌、電影市場放映及跨區版權授權。"
+          },
+          credits: {
+            scope: { en: "Festival Submissions, Market Sales, Licensing", zh: "影展投遞、市場銷售、版權授權" },
+            deliverables: { en: "Festival Roadmap, Screener Pack, Sales Terms", zh: "影展策略表、看片包、授權方案" },
+            coverage: { en: "Worldwide", zh: "全球市場" },
+            contact: { en: "info@reelluck.hk", zh: "info@reelluck.hk" }
+          }
+        }
+      ],
 
       team: [
         {
@@ -1481,9 +1618,17 @@
       en: {
         pageTitle: "Reel Luck — Film Production, Post-Production & International Sales",
         "nav.films": "Films",
+        "slogan.films": "Independent narratives, co-productions, and festival-bound cinema.",
         "nav.commercials": "Commercials",
+        "slogan.commercials": "Editorial precision for brands, institutions, and cultural commissions.",
+        "nav.services": "Our Services",
+        "slogan.services": "End-to-end production, finishing, packaging, and global representation.",
+        "services.all": "All Services",
+        "services.commercial": "Commercial Production",
+        "services.film": "Film Development",
         "nav.about": "About",
         "nav.contact": "Contact",
+        "slogan.contact": "Direct lines for sales, screeners, co-productions, and shoots.",
         "hero.watchFull": "Watch Full Showreel",
         "hero.loadLocal": "Load Local Video",
         "hero.soundOff": "Sound Off",
@@ -1586,15 +1731,27 @@
           deliverables: "Deliverables",
           language: "Language",
           scope: "Scope",
-          unit: "Unit"
+          unit: "Unit",
+          scope: "Scope",
+          deliverables: "Deliverables",
+          coverage: "Coverage",
+          contact: "Contact"
         }
       },
       zh: {
         pageTitle: "瑞映國際 Reel Luck — 電影製作、後期及國際發行",
         "nav.films": "電影",
+        "slogan.films": "獨立敘事、跨國合拍與走向國際影展的影像作品。",
         "nav.commercials": "商業影片",
+        "slogan.commercials": "為品牌、機構與文化委託注入電影級質感。",
+        "nav.services": "我們的服務",
+        "slogan.services": "涵蓋製作、後期完成、企劃包裝與全球發行代理。",
+        "services.all": "全部服務",
+        "services.commercial": "商業製作",
+        "services.film": "電影開發",
         "nav.about": "關於我們",
         "nav.contact": "聯絡我們",
+        "slogan.contact": "歡迎洽詢發行版權、看片連結、合拍提案與拍攝委託。",
         "hero.watchFull": "完整 Showreel",
         "hero.loadLocal": "載入本機影片",
         "hero.soundOff": "靜音",
@@ -1697,7 +1854,11 @@
           language: "語言",
           scope: "承製範圍",
           unit: "執行團隊",
-          photographer: "攝影指導"
+          photographer: "攝影指導",
+          scope: "服務範圍",
+          deliverables: "交付內容",
+          coverage: "服務地區",
+          contact: "聯絡窗口"
         }
       }
     };
@@ -1706,6 +1867,7 @@
     // STATE
     // =======================================================================
     let currentLang = localStorage.getItem('rl_lang') === 'zh' ? 'zh' : 'en';
+    let activeServiceCategory = 'ALL';
     let activeFilmFilters = { status: 'ALL', format: 'ALL', role: 'ALL' };
     let activeCommCategory = 'ALL';
     let activeVideoSrc = SITE_DATA.showreel.previewVideoUrl;
@@ -1846,6 +2008,7 @@
       syncHeroButtons();
       renderFilms();
       renderCommercials();
+      renderServices();
       renderAbout();
 
       // Update open photo lightbox caption if visible
@@ -2077,6 +2240,45 @@
           </article>
         `;
       }).join('');
+    }
+
+    function renderServices() {
+      const grid = document.getElementById('services-grid');
+      if (!grid) return;
+      const list = (SITE_DATA.services || []).filter(s => activeServiceCategory === 'ALL' || s.categoryKey === activeServiceCategory);
+      grid.innerHTML = list.map(item => {
+        const imgSrc = (item.stillUrl && item.stillUrl.trim()) || (Array.isArray(item.gallery) && item.gallery.find(u => u && u.trim())) || '';
+        const mediaBlock = imgSrc ? `
+          <div class="relative aspect-video w-full overflow-hidden rounded-lg bg-neutral-100 border border-neutral-200 mb-5">
+            <img src="${imgSrc}" alt="${tVal(item.title)}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]" />
+          </div>
+        ` : '';
+        return `
+        <article onclick="openProjectModal('service','${item.id}')" class="group cursor-pointer p-8 rounded-xl border border-neutral-200 bg-neutral-50/60 hover:border-rlBlack hover:bg-white transition-all flex flex-col justify-between space-y-6">
+          <div>
+            ${mediaBlock}
+            <div class="w-10 h-1 rounded-full mb-4" style="background-color: ${item.accent || '#111111'};"></div>
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-neutral-400 mb-2">
+              ${item.categoryKey === 'commercial' ? t('services.commercial') : t('services.film')}
+            </p>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-rlBlack group-hover:text-rlBlue transition-colors mb-3">${tVal(item.title)}</h3>
+            <p class="text-sm sm:text-base text-neutral-600 leading-relaxed">${tVal(item.desc)}</p>
+          </div>
+          <div class="pt-4 border-t border-neutral-200/80 flex items-center justify-between text-xs font-semibold uppercase tracking-widest text-rlBlack">
+            <span class="group-hover:text-rlBlue transition-colors">${t('card.view')} &rarr;</span>
+            <span class="text-neutral-400">${item.runtime || ''}</span>
+          </div>
+        </article>
+      `;
+      }).join('');
+    }
+
+    function quickFilterServices(categoryKey) {
+      activeServiceCategory = categoryKey;
+      updateGroupUI('.service-tab', document.querySelector(`.service-tab[data-cat="${categoryKey}"]`));
+      closeAllDesktopDropdowns();
+      renderServices();
+      document.getElementById('services').scrollIntoView({ behavior: 'smooth' });
     }
 
     function renderAbout() {
@@ -2318,6 +2520,13 @@
           renderCommercials();
         });
       });
+      document.querySelectorAll('.service-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          activeServiceCategory = tab.dataset.cat;
+          updateGroupUI('.service-tab', tab);
+          renderServices();
+        });
+      });
     }
 
     function resetFilmFilters() {
@@ -2554,7 +2763,9 @@
     function openProjectModal(type, id) {
       const item = type === 'film'
         ? SITE_DATA.films.find(f => f.id === id)
-        : SITE_DATA.commercials.find(c => c.id === id);
+        : type === 'service'
+          ? (SITE_DATA.services || []).find(s => s.id === id)
+          : SITE_DATA.commercials.find(c => c.id === id);
       if (!item) return;
 
       const badgesEl = document.getElementById('modal-badges');
@@ -2568,6 +2779,14 @@
           ${item.roles.map(r => `<span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded bg-rlBlue/10 text-rlBlue">${mapRoleLabel(r)}</span>`).join('')}
         `;
         document.getElementById('modal-subtitle').textContent = `${t('card.directedBy')} ${tVal(item.director)}`;
+      } else if (type === 'service') {
+        const catLabel = item.categoryKey === 'commercial' ? t('services.commercial') : t('services.film');
+        const badgeColor = item.categoryKey === 'commercial' ? 'bg-rlRed text-white' : 'bg-rlBlue text-white';
+        badgesEl.innerHTML = `
+          <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded ${badgeColor}">${catLabel}</span>
+          <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded bg-neutral-200 text-rlBlack">${t('nav.services')}</span>
+        `;
+        document.getElementById('modal-subtitle').textContent = tVal(item.subtitle) || catLabel;
       } else {
         badgesEl.innerHTML = `
           <span class="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider rounded bg-rlRed text-white">${mapCommCategory(item.categoryKey)}</span>
@@ -2581,9 +2800,10 @@
       renderCarousel();
 
       document.getElementById('modal-title').textContent = tVal(item.title);
-      document.getElementById('modal-year-runtime').textContent = `${item.year} · ${item.runtime}`;
+      document.getElementById('modal-year-runtime').textContent = `${item.year || ''} · ${item.runtime || ''}`.replace(/^ · | · $/g, '');
 
-      const laurelsText = tVal(item.laurels).trim();
+      const notesSource = type === 'service' ? item.notes : item.laurels;
+      const laurelsText = tVal(notesSource).trim();
       if (laurelsText) {
         laurelsBox.classList.remove('hidden');
         document.getElementById('modal-laurels').textContent = laurelsText;
@@ -2591,10 +2811,11 @@
         laurelsBox.classList.add('hidden');
       }
 
-      document.getElementById('modal-synopsis').textContent = tVal(item.synopsis);
+      document.getElementById('modal-synopsis').textContent = tVal(type === 'service' ? item.desc : item.synopsis);
 
       const creditLabels = I18N[currentLang].creditKeys;
-      document.getElementById('modal-credits-grid').innerHTML = Object.entries(item.credits).map(([k, v]) => `
+      const creditsObj = item.credits || {};
+      document.getElementById('modal-credits-grid').innerHTML = Object.entries(creditsObj).map(([k, v]) => `
         <div>
           <span class="block text-[11px] font-semibold uppercase tracking-wider text-neutral-400">${creditLabels[k] || k}</span>
           <span class="text-rlBlack font-medium">${tVal(v)}</span>
@@ -2604,7 +2825,13 @@
       document.getElementById('modal-inquire-btn').onclick = () => {
         closeDetailModal();
         document.getElementById('inquiry-subject').value = tVal(item.title);
-        document.getElementById('inquiry-topic').value = type === 'film' ? 'International Sales' : 'Commercials & Production Services';
+        if (type === 'film') {
+          document.getElementById('inquiry-topic').value = 'International Sales';
+        } else if (type === 'service') {
+          document.getElementById('inquiry-topic').value = item.categoryKey === 'commercial' ? 'Commercials & Production Services' : 'Film Production';
+        } else {
+          document.getElementById('inquiry-topic').value = 'Commercials & Production Services';
+        }
         document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
       };
 
